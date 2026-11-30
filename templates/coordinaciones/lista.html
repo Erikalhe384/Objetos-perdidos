@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Coordinaciones{% endblock %}
+{% block contenido %}
+<h1 class="h4 mb-3">Coordinaciones</h1>
+
+{% if not en_curso and not historial %}
+  <div class="text-center py-5 text-body-secondary">
+    <i class="bi bi-people display-4"></i>
+    <p class="mt-2">Aún no tienes coordinaciones. Aparecerán aquí cuando respondas «Lo encontré» o «Es mío» a una publicación, o cuando alguien responda a las tuyas.</p>
+    <a class="btn btn-marca" href="{% url 'publicaciones:tablero' %}">Ir al tablero</a>
+  </div>
+{% endif %}
+
+{% if en_curso %}
+<h2 class="h6 text-body-secondary">En curso</h2>
+<div class="list-group shadow-sm mb-4">
+  {% for c in en_curso %}{% include "coordinaciones/_fila.html" %}{% endfor %}
+</div>
+{% endif %}
+
+{% if historial %}
+<h2 class="h6 text-body-secondary">Historial</h2>
+<div class="list-group">
+  {% for c in historial %}{% include "coordinaciones/_fila.html" %}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

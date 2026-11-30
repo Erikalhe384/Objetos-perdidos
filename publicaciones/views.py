@@ -45,10 +45,13 @@ def detalle(request, pk):
     if not publicacion.puede_ver(request.user):
         raise Http404
     es_autor = publicacion.es_autor(request.user)
+    en_curso = publicacion.coordinacion_en_curso()
     return render(request, "publicaciones/detalle.html", {
         "p": publicacion,
         "es_autor": es_autor,
         "historial": publicacion.historial.select_related("actor")[:10] if es_autor else None,
+        # Solo quien participa ve el enlace a la coordinación en curso.
+        "coordinacion": en_curso if en_curso and en_curso.participa(request.user) else None,
     })
 
 

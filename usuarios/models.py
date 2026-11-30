@@ -76,7 +76,7 @@ class Usuario(AbstractUser):
     )
     email_verificado = models.BooleanField(default=False)
     acepto_consentimiento = models.DateTimeField(null=True, blank=True)
-    # Se usará en el Incremento 2 (límite de intentos de PIN por usuario).
+    # Límite de intentos fallidos de PIN por usuario: impide solicitar e ingresar PINs hasta esa fecha.
     bloqueado_hasta = models.DateTimeField(null=True, blank=True)
 
     USERNAME_FIELD = "email"

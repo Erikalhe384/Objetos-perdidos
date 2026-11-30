@@ -1,12 +1,27 @@
-# Sistema de Objetos Perdidos — Incremento 1
+# Sistema de Objetos Perdidos — Incrementos 1 y 2
 
-Núcleo de publicación y búsqueda del sistema descrito en [docs/arquitectura.md](docs/arquitectura.md) (v2):
+Sistema descrito en [docs/arquitectura.md](docs/arquitectura.md) (v2).
+
+**Incremento 1 — Publicación y búsqueda**
 
 * Registro con correo institucional y verificación por correo; preuniversitarios con código de postulante.
 * Publicaciones de objetos perdidos y encontrados con categoría, rasgo verificador oculto, punto de custodia e imagen optimizada (WEBP ≤ 2 MB, máx. 1600 px, sin EXIF/GPS).
 * Tablero con búsqueda y filtros por tipo, categoría, facultad, bloque y fechas.
 * Mis publicaciones: editar, cerrar y republicar (con bitácora de estados).
 * Panel de administración con importación de postulantes por CSV.
+
+**Incremento 2 — Coordinación y PIN**
+
+* Solicitudes «Lo encontré» / «Es mío» con bloqueo de concurrencia; quien publicó (o el custodio del punto) acepta o rechaza comparando con el rasgo verificador.
+* Al aceptar se revelan los contactos (WhatsApp, llamada, correo) y se genera el PIN, que solo ve el dueño (en pantalla y por correo).
+* El hallador o custodio ingresa el PIN: 3 intentos por coordinación (luego `BLOQUEADO`) y 5 fallos en 24 h bloquean al usuario por 24 h.
+* Máximo 3 solicitudes en curso por usuario, cancelación por cualquiera de las partes y avisos por correo en cada paso.
+* Vencimientos: solicitud sin respuesta a las 48 h, recordatorio a las 24 h y coordinación activa a las 72 h.
+* Administración → Coordinaciones: reactivar (PIN nuevo) o anular las bloqueadas. El PIN nunca aparece en el panel.
+
+### Custodios
+
+Crea el usuario (o usa uno registrado), ponle rol **Custodio** y agrégalo en *Administración → Puntos de custodia*. Podrá aceptar solicitudes e ingresar el PIN de los objetos encontrados que se dejaron en su punto.
 
 ## Puesta en marcha (Windows)
 
@@ -37,7 +52,7 @@ Para producción crea el administrador con `manage.py createsuperuser`.
 
 ## Tareas programadas
 
-`manage.py procesar_vencimientos` pasa a `SIN_RECLAMAR` las publicaciones con más de 30 días. Prográmalo cada 15 minutos (Programador de tareas de Windows o cron). En el Incremento 2 también vencerá solicitudes y coordinaciones.
+`manage.py procesar_vencimientos` vence solicitudes (48 h) y coordinaciones (72 h), envía los recordatorios (24 h) y pasa a `SIN_RECLAMAR` las publicaciones con más de 30 días. Prográmalo cada 15 minutos (Programador de tareas de Windows o cron) y define `SITIO_URL` en `.env` para que los enlaces de los correos apunten al sitio real.
 
 ## Otros comandos
 
@@ -57,8 +72,9 @@ Instala `psycopg[binary]`, define `DB_ENGINE=postgresql` y las variables `DB_*` 
 | `config/` | Configuración (lee `.env`), URLs raíz |
 | `usuarios/` | Usuario personalizado (login por correo), facultades, postulantes, registro y verificación |
 | `publicaciones/` | Categorías, puntos de custodia, publicaciones, bitácora de estados, procesamiento de imágenes |
+| `coordinaciones/` | Solicitudes, PIN, intentos, vencimientos y avisos (`servicios.py` concentra las reglas) |
 | `templates/`, `static/` | Bootstrap 5, Bootstrap Icons, SweetAlert2 |
 
-## Pendiente (Incrementos 2 y 3)
+## Pendiente (Incremento 3)
 
-Solicitudes "Lo encontré / Es mío" con aprobación, PIN de entrega, límites de intentos, vencimientos de coordinación, rol custodio operativo, evidencias, coincidencias y dashboard con Chart.js.
+Evidencias con plazo de objeción, panel de desbloqueo propio, posibles coincidencias entre perdidos y encontrados, y dashboard con Chart.js. También queda pendiente un límite de frecuencia genérico por usuario (los límites de negocio ya están activos).

@@ -26,3 +26,6 @@
 .form-check-inline-lista > div { display: flex; gap: 1.25rem; flex-wrap: wrap; }
 .form-check-inline-lista > div > div { display: flex; align-items: center; gap: .35rem; }
 .form-check-inline-lista label { margin: 0; }
+
+.pin-grande { font-size: 3rem; font-weight: 700; letter-spacing: .5em; color: var(--marca); font-variant-numeric: tabular-nums; padding-left: .5em; }
+.input-pin { max-width: 9rem; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}{{ accion }}{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <nav class="small mb-3"><a href="{{ p.get_absolute_url }}"><i class="bi bi-arrow-left"></i> Volver a la publicación</a></nav>
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <h1 class="h4 mb-1">
+      {% if p.tipo == 'PERDIDO' %}<i class="bi bi-hand-thumbs-up text-success"></i>{% else %}<i class="bi bi-person-check text-primary"></i>{% endif %}
+      {{ accion }}
+    </h1>
+    <p class="text-body-secondary mb-4">«{{ p.titulo }}» · {{ p.categoria }}</p>
+
+    {% if bloqueado %}
+      <div class="alert alert-danger">Por seguridad no puedes enviar solicitudes ahora: acumulaste demasiados intentos de PIN fallidos. Vuelve a intentarlo dentro de 24 horas.</div>
+    {% else %}
+    <ol class="small text-body-secondary ps-3 mb-4">
+      <li>{% if p.tipo == 'PERDIDO' %}El dueño{% else %}Quien lo encontró{% endif %} revisa tu mensaje y acepta o rechaza.</li>
+      <li>Si acepta, ambos ven el contacto del otro para acordar dónde reunirse en el campus.</li>
+      <li>Al entregar, {% if p.tipo == 'PERDIDO' %}el dueño te dicta su PIN y tú lo ingresas{% else %}tú dictas tu PIN y quien lo encontró lo ingresa{% endif %} para cerrar el caso.</li>
+    </ol>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "includes/campo.html" with campo=form.mensaje %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-marca"><i class="bi bi-send"></i> Enviar solicitud</button>
+        <a class="btn btn-outline-secondary" href="{{ p.get_absolute_url }}">Cancelar</a>
+      </div>
+    </form>
+    {% endif %}
+  </div></div>
+</div></div>
+{% endblock %}

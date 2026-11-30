@@ -146,6 +146,14 @@ class Publicacion(models.Model):
             )
         return True
 
+    def registrar(self, actor, nota):
+        """Anota en la bitácora un evento que no cambia el estado de la publicación."""
+        RegistroEstado.objects.create(publicacion=self, anterior=self.estado, nuevo=self.estado,
+                                      actor=actor, nota=nota)
+
+    def coordinacion_en_curso(self):
+        return self.coordinaciones.filter(estado__in=["SOLICITADA", "ACTIVA"]).first()
+
     def cerrar_por_autor(self, actor):
         return self.transicionar(
             self.Estado.CERRADO_POR_AUTOR, actor, desde=[self.Estado.PUBLICADO, self.Estado.SIN_RECLAMAR],

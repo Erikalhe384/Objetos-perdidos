@@ -1,16 +1,23 @@
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from coordinaciones.servicios import procesar_vencimientos as vencer_coordinaciones
 from publicaciones.models import Publicacion
 
 
 class Command(BaseCommand):
     help = (
-        "Tarea programada (cada 15 min): pasa a SIN_RECLAMAR las publicaciones vencidas. "
-        "En el Incremento 2 también vencerá solicitudes y coordinaciones."
+        "Tarea programada (cada 15 min): vence solicitudes (48 h) y coordinaciones (72 h), "
+        "envía recordatorios (24 h) y pasa a SIN_RECLAMAR las publicaciones vencidas."
     )
 
     def handle(self, *args, **opciones):
+        r = vencer_coordinaciones()
+        self.stdout.write(
+            f"{r['solicitudes_vencidas']} solicitudes y {r['coordinaciones_vencidas']} coordinaciones vencidas; "
+            f"{r['recordatorios']} recordatorios enviados."
+        )
+
         vencidas = Publicacion.objects.filter(
             estado=Publicacion.Estado.PUBLICADO, expira_en__lte=timezone.now()
         )

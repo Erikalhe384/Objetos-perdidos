@@ -1,0 +1,10 @@
+Hola {{ usuario.nombre_corto }}:
+
+{{ mensaje }}
+{% if pin %}
+Tu PIN de entrega: {{ pin }}
+Díctalo solo cuando tengas el objeto en tus manos y compruebes que es tuyo. Nadie de la plataforma te lo pedirá.
+{% endif %}
+Ver la coordinación: {{ enlace }}
+
+Objetos Perdidos · {{ institucion }}

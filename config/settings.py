@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
     "usuarios",
     "publicaciones",
+    "coordinaciones",
 ]
 
 MIDDLEWARE = [
@@ -90,6 +91,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "coordinaciones.context_processors.pendientes",
             ],
         },
     },
@@ -178,6 +180,10 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Objetos Perdidos <no-responder@l
 
 OBJPER = {
     "NOMBRE_INSTITUCION": env("NOMBRE_INSTITUCION", "Universidad"),
+    # Dirección pública del sitio, para los enlaces de los correos que envían las tareas programadas.
+    "SITIO_URL": env("SITIO_URL", "http://127.0.0.1:8000"),
+    # Código de país que se antepone a los números locales en los enlaces de WhatsApp.
+    "PREFIJO_TELEFONO": env("PREFIJO_TELEFONO", "51"),
     # Dominios permitidos para alumnos regulares, separados por coma.
     "DOMINIOS_INSTITUCIONALES": env_lista("DOMINIOS_INSTITUCIONALES", "universidad.edu"),
     "PIN_INTENTOS_POR_COORDINACION": 3,

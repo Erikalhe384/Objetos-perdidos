@@ -43,3 +43,36 @@ COLORES_ESTADO = {
 @register.filter
 def color_estado(estado):
     return COLORES_ESTADO.get(estado, "secondary")
+
+
+COLORES_COORDINACION = {
+    "SOLICITADA": "warning",
+    "ACTIVA": "info",
+    "CERRADA": "primary",
+    "RECHAZADA": "secondary",
+    "CANCELADA": "secondary",
+    "VENCIDA": "secondary",
+    "BLOQUEADA": "danger",
+}
+
+
+@register.filter
+def color_coordinacion(estado):
+    return COLORES_COORDINACION.get(estado, "secondary")
+
+
+@register.filter
+def solo_digitos(telefono):
+    """Número para enlaces tel: y wa.me (sin espacios ni signos)."""
+    return "".join(ch for ch in telefono or "" if ch.isdigit())
+
+
+@register.filter
+def whatsapp(telefono):
+    """Número internacional para wa.me: agrega el código de país si el usuario no lo escribió."""
+    from django.conf import settings
+
+    digitos = solo_digitos(telefono)
+    if (telefono or "").strip().startswith("+") or len(digitos) > 9:
+        return digitos
+    return settings.OBJPER["PREFIJO_TELEFONO"] + digitos

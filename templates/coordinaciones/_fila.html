@@ -1,0 +1,11 @@
+{% load ui %}<a href="{{ c.get_absolute_url }}" class="list-group-item list-group-item-action d-flex flex-wrap gap-2 align-items-center">
+  <div class="flex-grow-1">
+    <div class="fw-medium">{{ c.publicacion.titulo }}</div>
+    <div class="small text-body-secondary">
+      {% if c.dueno_id == user.pk %}Eres el dueño{% elif c.hallador_id == user.pk %}Tú lo encontraste{% else %}Custodia{% endif %}
+      · {% if c.solicitante_id == user.pk %}solicitaste{% else %}{{ c.solicitante.get_full_name }} solicitó{% endif %} el {{ c.solicitada|date:"d/m H:i" }}
+    </div>
+  </div>
+  {% if c.estado == 'SOLICITADA' and c.solicitante_id != user.pk %}<span class="badge text-bg-danger">Responder</span>{% endif %}
+  <span class="badge text-bg-{{ c.estado|color_coordinacion }}">{{ c.get_estado_display }}</span>
+</a>

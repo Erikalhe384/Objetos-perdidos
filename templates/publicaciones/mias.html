@@ -23,6 +23,7 @@
     </div>
     <span class="badge text-bg-{{ p.estado|color_estado }}">{{ p.get_estado_display }}</span>
     <div class="d-flex gap-1">
+      {% if p.estado == 'EN_COORDINACION' %}<a class="btn btn-sm btn-warning" href="{{ p.get_absolute_url }}"><i class="bi bi-people"></i> Coordinación</a>{% endif %}
       {% if p.estado == 'PUBLICADO' %}<a class="btn btn-sm btn-outline-primary" href="{% url 'publicaciones:editar' p.pk %}" title="Editar"><i class="bi bi-pencil"></i></a>{% endif %}
       {% if p.estado == 'SIN_RECLAMAR' %}
         <form method="post" action="{% url 'publicaciones:republicar' p.pk %}" data-confirmar="¿Publicar de nuevo?" data-boton="Sí, republicar">{% csrf_token %}

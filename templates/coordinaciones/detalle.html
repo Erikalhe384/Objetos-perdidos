@@ -1,0 +1,124 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Coordinación · {{ p.titulo }}{% endblock %}
+{% block contenido %}
+<nav class="small mb-3"><a href="{% url 'coordinaciones:lista' %}"><i class="bi bi-arrow-left"></i> Coordinaciones</a></nav>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+  <h1 class="h4 mb-0">{{ p.titulo }}</h1>
+  <span class="badge text-bg-{{ c.estado|color_coordinacion }}">{{ c.get_estado_display }}</span>
+</div>
+<p class="text-body-secondary small mb-4">
+  <a href="{{ p.get_absolute_url }}">Ver publicación</a> ·
+  {% if es_dueno %}Eres el dueño: tú tienes el PIN.{% elif es_custodio %}Custodia: entregas el objeto en nombre de quien lo encontró.{% elif actua_hallador %}Tú tienes el objeto: tú ingresas el PIN.{% endif %}
+</p>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+
+    {# --- Mensaje de la solicitud --- #}
+    <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+      <h2 class="h6"><i class="bi bi-chat-left-text"></i>
+        {% if c.solicitante_id == user.pk %}Tu mensaje{% else %}Mensaje de {{ c.solicitante.get_full_name }}{% endif %}
+        <span class="small text-body-secondary fw-normal">· {{ c.solicitada|date:"d/m/Y H:i" }}</span></h2>
+      <p class="mb-0" style="white-space: pre-line">{{ c.mensaje }}</p>
+      {% if rasgo and c.estado == 'SOLICITADA' %}
+        <div class="rasgo-oculto p-3 rounded mt-3 small">
+          <strong><i class="bi bi-eye-slash"></i> Tu rasgo verificador (solo tú lo ves):</strong><br>{{ rasgo }}
+          <div class="mt-1 text-body-secondary">¿Coincide con lo que describe? Acepta solo si estás razonablemente seguro.</div>
+        </div>
+      {% endif %}
+    </div></div>
+
+    {# --- Responder solicitud --- #}
+    {% if puede_responder %}
+      <div class="card border-warning mb-4"><div class="card-body">
+        <h2 class="h6">Responde la solicitud</h2>
+        <p class="small text-body-secondary">Si aceptas, ambos verán el contacto del otro para acordar la entrega{% if vence_en %}. Sin respuesta, vence el {{ vence_en|date:"d/m H:i" }}{% endif %}.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <form method="post" action="{% url 'coordinaciones:aceptar' c.pk %}" data-confirmar="¿Aceptar la solicitud?" data-detalle="Se compartirán tus datos de contacto con {{ c.solicitante.get_full_name }}." data-boton="Sí, aceptar">{% csrf_token %}
+            <button class="btn btn-success"><i class="bi bi-check-lg"></i> Aceptar</button>
+          </form>
+          <form method="post" action="{% url 'coordinaciones:rechazar' c.pk %}" data-confirmar="¿Rechazar la solicitud?" data-motivo="Motivo (opcional): por ejemplo, la descripción no coincide" data-boton="Sí, rechazar">{% csrf_token %}
+            <button class="btn btn-outline-danger"><i class="bi bi-x-lg"></i> Rechazar</button>
+          </form>
+        </div>
+      </div></div>
+    {% elif c.estado == 'SOLICITADA' %}
+      <div class="alert alert-warning">
+        <i class="bi bi-hourglass-split"></i> Esperando que {{ p.autor.get_full_name }} responda.
+        {% if vence_en %}Si no responde antes del {{ vence_en|date:"d/m H:i" }}, la solicitud vencerá.{% endif %}
+      </div>
+    {% endif %}
+
+    {# --- Coordinación activa: PIN --- #}
+    {% if mostrar_pin %}
+      <div class="card border-primary mb-4 text-center"><div class="card-body">
+        <div class="small text-body-secondary">Tu PIN de entrega</div>
+        <div class="pin-grande my-2">{{ c.pin }}</div>
+        <p class="small mb-0">Díctalo <strong>solo cuando tengas el objeto en tus manos</strong> y compruebes que es tuyo. Quien te lo entrega lo ingresará para cerrar el caso.</p>
+      </div></div>
+    {% endif %}
+
+    {% if ingresar_pin %}
+      <div class="card border-primary mb-4"><div class="card-body">
+        <h2 class="h6"><i class="bi bi-key"></i> Confirmar la entrega</h2>
+        {% if bloqueado %}
+          <div class="alert alert-danger small mb-0">Por seguridad no puedes ingresar PINs por 24 horas: acumulaste demasiados intentos fallidos.</div>
+        {% else %}
+          <p class="small text-body-secondary">Cuando entregues el objeto, pide al dueño su PIN de 4 dígitos e ingrésalo aquí. Te quedan <strong>{{ intentos_restantes }}</strong> intento{{ intentos_restantes|pluralize }}.</p>
+          <form method="post" action="{% url 'coordinaciones:pin' c.pk %}" class="d-flex gap-2 align-items-start" data-ajax>{% csrf_token %}
+            <input name="pin" class="form-control form-control-lg input-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="one-time-code" placeholder="••••" required aria-label="PIN de 4 dígitos">
+            <button class="btn btn-marca btn-lg">Confirmar</button>
+          </form>
+        {% endif %}
+      </div></div>
+    {% endif %}
+
+    {# --- Resultado --- #}
+    {% if c.estado == 'CERRADA' %}
+      <div class="alert alert-success"><i class="bi bi-check-circle"></i> Entrega confirmada el {{ c.cerrada|date:"d/m/Y H:i" }}. ¡Gracias por usar el sistema!</div>
+    {% elif c.estado == 'BLOQUEADA' %}
+      <div class="alert alert-danger"><i class="bi bi-lock"></i> Se agotaron los intentos de PIN. La administración revisará el caso{% if c.motivo %} ({{ c.motivo }}){% endif %}.</div>
+    {% elif not c.en_curso %}
+      <div class="alert alert-secondary">
+        Esta coordinación terminó: {{ c.get_estado_display|lower }}{% if c.cerrada %} el {{ c.cerrada|date:"d/m/Y H:i" }}{% endif %}{% if c.finalizada_por %} por {{ c.finalizada_por.get_full_name }}{% endif %}.
+        {% if c.motivo %}<br>Motivo: {{ c.motivo }}{% endif %}
+      </div>
+    {% endif %}
+
+    {% if puede_cancelar %}
+      <form method="post" action="{% url 'coordinaciones:cancelar' c.pk %}" data-confirmar="{% if c.estado == 'SOLICITADA' %}¿Retirar la solicitud?{% else %}¿Cancelar el acuerdo?{% endif %}" data-detalle="La publicación volverá al tablero{% if c.estado == 'ACTIVA' %} y el PIN dejará de servir{% endif %}." data-motivo="Motivo (opcional): por ejemplo, no es el objeto" data-boton="Sí, cancelar">{% csrf_token %}
+        <button class="btn btn-link text-danger px-0"><i class="bi bi-x-circle"></i> {% if c.estado == 'SOLICITADA' and c.solicitante_id == user.pk %}Retirar mi solicitud{% elif c.estado == 'SOLICITADA' %}Cancelar{% else %}No es el objeto / Cancelar acuerdo{% endif %}</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    {# --- Contactos: solo con la coordinación activa --- #}
+    {% if contacto %}
+      <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+        <h2 class="h6"><i class="bi bi-person-lines-fill"></i> {% if es_dueno %}Quien tiene tu objeto{% else %}Dueño del objeto{% endif %}</h2>
+        <p class="fw-medium mb-1">{{ contacto.get_full_name }}</p>
+        <p class="small text-body-secondary">Prefiere: {{ contacto.get_medio_preferido_display }}</p>
+        <div class="d-grid gap-2">
+          {% if contacto.telefono %}
+            <a class="btn btn-success" href="https://wa.me/{{ contacto.telefono|whatsapp }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp · {{ contacto.telefono }}</a>
+            <a class="btn btn-outline-secondary" href="tel:{{ contacto.telefono|solo_digitos }}"><i class="bi bi-telephone"></i> Llamar</a>
+          {% endif %}
+          <a class="btn btn-outline-secondary" href="mailto:{{ contacto.email }}"><i class="bi bi-envelope"></i> {{ contacto.email }}</a>
+        </div>
+        {% if vence_en %}<p class="small text-body-secondary mt-3 mb-0">Tienen hasta el <strong>{{ vence_en|date:"d/m H:i" }}</strong> para cerrar la entrega con el PIN.</p>{% endif %}
+      </div></div>
+    {% elif c.estado == 'SOLICITADA' %}
+      <div class="alert alert-light border small"><i class="bi bi-shield-lock"></i> Los contactos se mostrarán aquí cuando se acepte la solicitud.</div>
+    {% endif %}
+
+    {% if p.punto_custodia and c.en_curso %}
+      <div class="card border-0 shadow-sm"><div class="card-body small">
+        <h2 class="h6"><i class="bi bi-shield-check text-success"></i> El objeto está en custodia</h2>
+        {{ p.punto_custodia }}{% if p.punto_custodia.horario %}<br><span class="text-body-secondary">{{ p.punto_custodia.horario }}</span>{% endif %}
+      </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

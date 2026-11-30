@@ -28,6 +28,14 @@
       <dt class="col-5">Publicado</dt><dd class="col-7">{{ p.creado|timesince }} atrás</dd>
     </dl>
 
+    {% if coordinacion %}
+      <a class="alert alert-warning d-flex align-items-center gap-2 text-decoration-none" href="{{ coordinacion.get_absolute_url }}">
+        <i class="bi bi-people fs-4"></i>
+        <span>{% if coordinacion.estado == 'SOLICITADA' %}{% if coordinacion.solicitante_id == user.pk %}Tu solicitud está esperando respuesta.{% else %}<strong>{{ coordinacion.solicitante.get_full_name }}</strong> envió una solicitud. Revísala y responde.{% endif %}{% else %}Coordinación de entrega activa: ver contactos y PIN.{% endif %}</span>
+        <i class="bi bi-chevron-right ms-auto"></i>
+      </a>
+    {% endif %}
+
     {% if es_autor %}
       {% if p.rasgo_verificador %}
         <div class="rasgo-oculto p-3 rounded mb-3 small">
@@ -49,12 +57,15 @@
           </form>
         {% endif %}
       </div>
-    {% else %}
-      <div class="alert alert-light border small mb-0">
-        <i class="bi bi-info-circle"></i>
-        {% if p.tipo == 'PERDIDO' %}¿Lo encontraste?{% else %}¿Es tuyo?{% endif %}
-        Muy pronto podrás solicitar la coordinación de entrega desde aquí. Quien publicó deberá aprobarla antes de que se compartan los contactos.
-      </div>
+    {% elif not coordinacion %}
+      {% if p.estado == 'PUBLICADO' %}
+        <a class="btn btn-lg {% if p.tipo == 'PERDIDO' %}btn-success{% else %}btn-marca{% endif %}" href="{% url 'coordinaciones:solicitar' p.pk %}">
+          {% if p.tipo == 'PERDIDO' %}<i class="bi bi-hand-thumbs-up"></i> Lo encontré{% else %}<i class="bi bi-person-check"></i> Es mío{% endif %}
+        </a>
+        <p class="small text-body-secondary mt-2 mb-0"><i class="bi bi-shield-lock"></i> Quien publicó revisará tu mensaje; los contactos se comparten solo si acepta.</p>
+      {% elif p.estado == 'EN_COORDINACION' %}
+        <div class="alert alert-light border small mb-0"><i class="bi bi-hourglass-split"></i> Otra persona está coordinando la entrega. Si no se concreta, la publicación volverá a estar disponible.</div>
+      {% endif %}
     {% endif %}
   </div>
 </div>
