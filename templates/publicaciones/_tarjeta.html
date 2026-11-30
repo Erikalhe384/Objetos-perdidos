@@ -1,0 +1,18 @@
+{% load ui %}
+<div class="card h-100 border-0 shadow-sm tarjeta-objeto position-relative">
+  {% if p.imagen %}
+    <img src="{{ p.imagen.url }}" class="card-img-top foto" alt="{{ p.titulo }}" loading="lazy">
+  {% else %}
+    <div class="card-img-top foto-vacia"><i class="bi {{ p.categoria.icono }}"></i></div>
+  {% endif %}
+  <span class="badge etiqueta-tipo {% if p.tipo == 'PERDIDO' %}text-bg-danger{% else %}text-bg-success{% endif %}">{{ p.get_tipo_display }}</span>
+  <div class="card-body">
+    <h3 class="h6 card-title mb-1"><a href="{{ p.get_absolute_url }}" class="stretched-link text-decoration-none text-body">{{ p.titulo }}</a></h3>
+    <div class="small text-body-secondary mb-2"><i class="bi {{ p.categoria.icono }}"></i> {{ p.categoria }}</div>
+    <div class="small"><i class="bi bi-geo-alt"></i> {% if p.bloque %}Bloque {{ p.bloque }}{% if p.aula %} · {{ p.aula }}{% endif %}{% else %}{{ p.lugar_referencia|truncatechars:40 }}{% endif %}</div>
+    <div class="small"><i class="bi bi-calendar3"></i> {{ p.fecha_suceso|date:"d M Y" }}</div>
+  </div>
+  {% if p.estado != 'PUBLICADO' %}
+    <div class="card-footer bg-transparent border-0 pt-0"><span class="badge text-bg-{{ p.estado|color_estado }}">{{ p.get_estado_display }}</span></div>
+  {% endif %}
+</div>

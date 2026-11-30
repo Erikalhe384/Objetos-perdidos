@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section class="hero p-4 p-md-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-md-7">
+      <h1 class="display-6 fw-bold">¿Perdiste algo en el campus?</h1>
+      <p class="lead mb-4">Publica lo que perdiste o lo que encontraste. Cuando ambos acepten coordinar, el sistema comparte sus contactos y un PIN confirma la entrega.</p>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'usuarios:registro' %}" class="btn btn-light btn-lg">Crear cuenta</a>
+        <a href="{% url 'usuarios:login' %}" class="btn btn-outline-light btn-lg">Ya tengo cuenta</a>
+      </div>
+    </div>
+    <div class="col-md-5">
+      <div class="row text-center g-2">
+        <div class="col-4"><div class="bg-white text-dark rounded-3 p-3"><div class="fs-3 fw-bold text-danger">{{ total_perdidos }}</div><div class="small">perdidos</div></div></div>
+        <div class="col-4"><div class="bg-white text-dark rounded-3 p-3"><div class="fs-3 fw-bold text-success">{{ total_encontrados }}</div><div class="small">encontrados</div></div></div>
+        <div class="col-4"><div class="bg-white text-dark rounded-3 p-3"><div class="fs-3 fw-bold text-marca">{{ total_entregados }}</div><div class="small">devueltos</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4">
+  <div class="col-md-4"><div class="card h-100 border-0 shadow-sm"><div class="card-body">
+    <h2 class="h5"><i class="bi bi-1-circle text-marca"></i> Publica</h2>
+    <p class="mb-0">Describe el objeto, dónde y cuándo. Si lo encontraste, guarda un detalle oculto para comprobar quién es el dueño.</p>
+  </div></div></div>
+  <div class="col-md-4"><div class="card h-100 border-0 shadow-sm"><div class="card-body">
+    <h2 class="h5"><i class="bi bi-2-circle text-marca"></i> Coordina</h2>
+    <p class="mb-0">Quien publicó aprueba cada solicitud. Recién entonces se comparten los contactos (WhatsApp, teléfono o correo).</p>
+  </div></div></div>
+  <div class="col-md-4"><div class="card h-100 border-0 shadow-sm"><div class="card-body">
+    <h2 class="h5"><i class="bi bi-3-circle text-marca"></i> Entrega con PIN</h2>
+    <p class="mb-0">En el encuentro, el dueño dicta su PIN de 4 dígitos y quien entrega lo ingresa para cerrar el caso.</p>
+  </div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}{{ p.titulo }}{% endblock %}
+{% block contenido %}
+<nav class="small mb-3"><a href="{% url 'publicaciones:tablero' %}"><i class="bi bi-arrow-left"></i> Volver al tablero</a></nav>
+<div class="row g-4">
+  <div class="col-md-6">
+    {% if p.imagen %}
+      <img src="{{ p.imagen.url }}" class="foto-detalle shadow-sm" alt="{{ p.titulo }}">
+    {% else %}
+      <div class="foto-vacia rounded-3"><i class="bi {{ p.categoria.icono }}"></i></div>
+    {% endif %}
+  </div>
+  <div class="col-md-6">
+    <div class="d-flex gap-2 mb-2">
+      <span class="badge {% if p.tipo == 'PERDIDO' %}text-bg-danger{% else %}text-bg-success{% endif %}">{{ p.get_tipo_display }}</span>
+      <span class="badge text-bg-{{ p.estado|color_estado }}">{{ p.get_estado_display }}</span>
+    </div>
+    <h1 class="h3">{{ p.titulo }}</h1>
+    <p class="text-body-secondary"><i class="bi {{ p.categoria.icono }}"></i> {{ p.categoria }}</p>
+    <p style="white-space: pre-line">{{ p.descripcion }}</p>
+
+    <dl class="row small mb-4">
+      <dt class="col-5">{% if p.tipo == 'PERDIDO' %}Se perdió el{% else %}Se encontró el{% endif %}</dt><dd class="col-7">{{ p.fecha_suceso|date:"l d \d\e F Y" }}</dd>
+      {% if p.facultad %}<dt class="col-5">Facultad</dt><dd class="col-7">{{ p.facultad }}</dd>{% endif %}
+      {% if p.bloque %}<dt class="col-5">Bloque / aula</dt><dd class="col-7">{{ p.bloque }}{% if p.aula %} · {{ p.aula }}{% endif %}</dd>{% endif %}
+      {% if p.lugar_referencia %}<dt class="col-5">Referencia</dt><dd class="col-7">{{ p.lugar_referencia }}</dd>{% endif %}
+      {% if p.punto_custodia %}<dt class="col-5">En custodia</dt><dd class="col-7"><i class="bi bi-shield-check text-success"></i> {{ p.punto_custodia }}{% if p.punto_custodia.horario %}<br><span class="text-body-secondary">{{ p.punto_custodia.horario }}</span>{% endif %}</dd>{% endif %}
+      <dt class="col-5">Publicado</dt><dd class="col-7">{{ p.creado|timesince }} atrás</dd>
+    </dl>
+
+    {% if es_autor %}
+      {% if p.rasgo_verificador %}
+        <div class="rasgo-oculto p-3 rounded mb-3 small">
+          <strong><i class="bi bi-eye-slash"></i> Rasgo verificador (solo tú lo ves):</strong><br>{{ p.rasgo_verificador }}
+        </div>
+      {% endif %}
+      <div class="d-flex gap-2 flex-wrap">
+        {% if p.estado == 'PUBLICADO' %}
+          <a class="btn btn-outline-primary" href="{% url 'publicaciones:editar' p.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+        {% endif %}
+        {% if p.estado == 'PUBLICADO' or p.estado == 'SIN_RECLAMAR' %}
+          <form method="post" action="{% url 'publicaciones:cerrar' p.pk %}" data-confirmar="¿Cerrar esta publicación?" data-detalle="Dejará de mostrarse en el tablero. Úsalo si ya recuperaste el objeto o no necesitas el aviso." data-boton="Sí, cerrar">{% csrf_token %}
+            <button class="btn btn-outline-secondary"><i class="bi bi-archive"></i> Cerrar publicación</button>
+          </form>
+        {% endif %}
+        {% if p.estado == 'SIN_RECLAMAR' %}
+          <form method="post" action="{% url 'publicaciones:republicar' p.pk %}" data-confirmar="¿Publicar de nuevo?" data-boton="Sí, republicar">{% csrf_token %}
+            <button class="btn btn-marca"><i class="bi bi-arrow-repeat"></i> Republicar</button>
+          </form>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="alert alert-light border small mb-0">
+        <i class="bi bi-info-circle"></i>
+        {% if p.tipo == 'PERDIDO' %}¿Lo encontraste?{% else %}¿Es tuyo?{% endif %}
+        Muy pronto podrás solicitar la coordinación de entrega desde aquí. Quien publicó deberá aprobarla antes de que se compartan los contactos.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if historial %}
+<div class="mt-5">
+  <h2 class="h6 text-body-secondary">Historial</h2>
+  <ul class="list-unstyled small">
+    {% for h in historial %}<li>{{ h.fecha|date:"d/m/Y H:i" }} · {{ h.nota|default:h.nuevo }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

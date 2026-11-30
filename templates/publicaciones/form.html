@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}{% if editando %}Editar publicación{% elif tipo == 'PERDIDO' %}Perdí algo{% else %}Encontré algo{% endif %}{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <h1 class="h4 mb-1">
+      {% if editando %}Editar publicación{% elif tipo == 'PERDIDO' %}<i class="bi bi-question-circle text-danger"></i> Perdí algo{% else %}<i class="bi bi-hand-thumbs-up text-success"></i> Encontré algo{% endif %}
+    </h1>
+    <p class="text-body-secondary small mb-4">
+      {% if tipo == 'PERDIDO' %}Tus datos de contacto no se publican: solo se comparten si aceptas a quien diga que lo encontró.
+      {% else %}Gracias por ayudar. El rasgo verificador te permitirá comprobar quién es el verdadero dueño.{% endif %}
+    </p>
+
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+      {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+      <div class="row">
+        <div class="col-md-5">{% include "includes/campo.html" with campo=form.categoria %}</div>
+        <div class="col-md-7">{% include "includes/campo.html" with campo=form.titulo %}</div>
+      </div>
+      <div id="aviso-documentos" class="alert alert-warning small" hidden>
+        <i class="bi bi-exclamation-triangle"></i> <strong>Documentos:</strong> no subas fotos donde se lea el nombre, número o foto de la persona. En la descripción indica solo el tipo (DNI, carné, licencia){% if tipo == 'ENCONTRADO' %} y usa el nombre como rasgo verificador{% endif %}.
+      </div>
+      {% include "includes/campo.html" with campo=form.descripcion %}
+      {% if form.rasgo_verificador %}
+        <div class="rasgo-oculto p-3 rounded mb-3">
+          {% include "includes/campo.html" with campo=form.rasgo_verificador %}
+        </div>
+      {% endif %}
+      {% include "includes/campo.html" with campo=form.imagen %}
+      <div class="row">
+        <div class="col-md-4">{% include "includes/campo.html" with campo=form.fecha_suceso %}</div>
+        <div class="col-md-8">{% include "includes/campo.html" with campo=form.facultad %}</div>
+      </div>
+      <div class="row">
+        <div class="col-6 col-md-3">{% include "includes/campo.html" with campo=form.bloque %}</div>
+        <div class="col-6 col-md-3">{% include "includes/campo.html" with campo=form.aula %}</div>
+        <div class="col-md-6">{% include "includes/campo.html" with campo=form.lugar_referencia %}</div>
+      </div>
+      {% if form.punto_custodia %}{% include "includes/campo.html" with campo=form.punto_custodia %}{% endif %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-marca">{% if editando %}Guardar cambios{% else %}Publicar{% endif %}</button>
+        <a class="btn btn-outline-secondary" href="{% if editando %}{{ p.get_absolute_url }}{% else %}{% url 'publicaciones:tablero' %}{% endif %}">Cancelar</a>
+      </div>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const sel = document.getElementById("id_categoria");
+  const documentos = (sel.dataset.documentos || "").split(",").filter(Boolean);
+  const aviso = document.getElementById("aviso-documentos");
+  const revisar = () => aviso.hidden = !documentos.includes(sel.value);
+  sel.addEventListener("change", revisar);
+  revisar();
+</script>
+{% endblock %}

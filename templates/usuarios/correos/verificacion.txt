@@ -1,0 +1,8 @@
+Hola {{ usuario.nombre_corto }}:
+
+Gracias por registrarte en el sistema de Objetos Perdidos de {{ institucion }}.
+Para activar tu cuenta, abre este enlace (vence en {{ horas }} horas):
+
+{{ enlace }}
+
+Si no creaste esta cuenta, ignora este mensaje.

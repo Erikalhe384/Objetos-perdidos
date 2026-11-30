@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Tablero{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">Objetos perdidos y encontrados</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-danger btn-sm" href="{% url 'publicaciones:crear' 'perdido' %}"><i class="bi bi-question-circle"></i> Perdí algo</a>
+    <a class="btn btn-success btn-sm" href="{% url 'publicaciones:crear' 'encontrado' %}"><i class="bi bi-hand-thumbs-up"></i> Encontré algo</a>
+  </div>
+</div>
+
+<form method="get" class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-xl-6">
+        <label class="form-label small mb-1" for="{{ filtro.q.id_for_label }}">{{ filtro.q.label }}</label>
+        {{ filtro.q|bs }}
+      </div>
+      {% for campo in filtro %}{% if campo.name != 'q' %}
+      <div class="col-6 col-md-4 col-xl-2">
+        <label class="form-label small mb-1" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        {{ campo|bs }}
+      </div>
+      {% endif %}{% endfor %}
+      <div class="col-12 col-md-4 col-xl-auto d-flex gap-2">
+        <button class="btn btn-marca"><i class="bi bi-funnel"></i> Filtrar</button>
+        {% if filtro.activos %}<a class="btn btn-outline-secondary" href="{% url 'publicaciones:tablero' %}">Limpiar</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</form>
+
+{% if pagina.object_list %}
+  <p class="small text-body-secondary">{{ pagina.paginator.count }} resultado{{ pagina.paginator.count|pluralize }}</p>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
+    {% for p in pagina %}<div class="col">{% include "publicaciones/_tarjeta.html" %}</div>{% endfor %}
+  </div>
+
+  {% if pagina.has_other_pages %}
+  <nav class="mt-4" aria-label="Páginas">
+    <ul class="pagination justify-content-center">
+      {% if pagina.has_previous %}<li class="page-item"><a class="page-link" href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.previous_page_number }}">Anterior</a></li>{% endif %}
+      <li class="page-item disabled"><span class="page-link">{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span></li>
+      {% if pagina.has_next %}<li class="page-item"><a class="page-link" href="?{{ parametros }}{% if parametros %}&{% endif %}pagina={{ pagina.next_page_number }}">Siguiente</a></li>{% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+{% else %}
+  <div class="text-center py-5 text-body-secondary">
+    <i class="bi bi-inbox display-4"></i>
+    <p class="mt-2">{% if filtro.activos %}No hay publicaciones con esos filtros.{% else %}Aún no hay publicaciones.{% endif %}</p>
+  </div>
+{% endif %}
+{% endblock %}

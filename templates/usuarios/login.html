@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5">
+  <div class="card border-0 shadow-sm"><div class="card-body p-4">
+    <h1 class="h4 mb-3">Ingresar</h1>
+    <form method="post" novalidate>{% csrf_token %}
+      {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+      {% include "includes/campo.html" with campo=form.username %}
+      {% include "includes/campo.html" with campo=form.password %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-marca w-100">Ingresar</button>
+    </form>
+    <div class="d-flex justify-content-between small mt-3">
+      <a href="{% url 'usuarios:password_reset' %}">Olvidé mi contraseña</a>
+      <a href="{% url 'usuarios:registro' %}">Crear cuenta</a>
+    </div>
+  </div></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% load ui %}{% if campo.is_hidden %}{{ campo }}{% elif campo|es_checkbox %}
+<div class="mb-3 form-check">
+  {{ campo|bs }}
+  <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+  {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+</div>
+{% else %}
+<div class="mb-3" id="grupo-{{ campo.html_name }}">
+  <label class="form-label fw-medium" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+  {{ campo|bs }}
+  {% if campo.help_text %}<div class="form-text">{{ campo.help_text|safe }}</div>{% endif %}
+  {% for e in campo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+</div>
+{% endif %}

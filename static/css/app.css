@@ -1,0 +1,28 @@
+:root {
+  --marca: #1f4e79;
+  --marca-oscuro: #163a5a;
+}
+.bg-marca { background-color: var(--marca); }
+.btn-marca { background-color: var(--marca); border-color: var(--marca); color: #fff; }
+.btn-marca:hover, .btn-marca:focus { background-color: var(--marca-oscuro); border-color: var(--marca-oscuro); color: #fff; }
+.text-marca { color: var(--marca); }
+
+.hero { background: linear-gradient(135deg, var(--marca) 0%, #2e75b6 100%); color: #fff; border-radius: 1rem; }
+
+.tarjeta-objeto { transition: transform .12s ease, box-shadow .12s ease; }
+.tarjeta-objeto:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.08); }
+.tarjeta-objeto .foto, .foto-detalle {
+  aspect-ratio: 4 / 3; object-fit: cover; width: 100%; background: #eef2f6;
+}
+.foto-vacia {
+  aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center;
+  background: #eef2f6; color: #8a99ab; font-size: 3rem;
+}
+.foto-detalle { border-radius: .75rem; max-height: 480px; object-fit: contain; }
+.etiqueta-tipo { position: absolute; top: .5rem; left: .5rem; }
+
+.rasgo-oculto { border-left: 4px solid #ffc107; background: #fff8e1; }
+
+.form-check-inline-lista > div { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.form-check-inline-lista > div > div { display: flex; align-items: center; gap: .35rem; }
+.form-check-inline-lista label { margin: 0; }

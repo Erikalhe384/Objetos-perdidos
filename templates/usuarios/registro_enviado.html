@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Revisa tu correo{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-lg-6 text-center">
+  <i class="bi bi-envelope-check display-3 text-marca"></i>
+  <h1 class="h4 mt-3">Revisa tu correo</h1>
+  <p>Enviamos un enlace de verificación{% if email %} a <strong>{{ email }}</strong>{% endif %}. Ábrelo para activar tu cuenta.</p>
+  <p class="small text-body-secondary">¿No llegó? Revisa la carpeta de spam o <a href="{% url 'usuarios:reenviar' %}">reenvía el enlace</a>.</p>
+</div></div>
+{% endblock %}

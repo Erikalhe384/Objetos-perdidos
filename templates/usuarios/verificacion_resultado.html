@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Verificación{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-lg-6 text-center">
+  <i class="bi bi-x-circle display-3 text-danger"></i>
+  {% if codigo_ocupado %}
+    <h1 class="h4 mt-3">Tu código de postulante ya está en uso</h1>
+    <p>Otra cuenta verificó ese código antes. Si crees que es un error, comunícate con la coordinación del ciclo.</p>
+  {% else %}
+    <h1 class="h4 mt-3">El enlace no es válido o ya venció</h1>
+    <p>Puede que ya hayas verificado tu cuenta, o que el enlace haya expirado.</p>
+    <a class="btn btn-marca" href="{% url 'usuarios:reenviar' %}">Enviar un enlace nuevo</a>
+    <a class="btn btn-outline-secondary" href="{% url 'usuarios:login' %}">Ingresar</a>
+  {% endif %}
+</div></div>
+{% endblock %}

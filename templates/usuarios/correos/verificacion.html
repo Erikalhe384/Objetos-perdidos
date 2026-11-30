@@ -1,0 +1,9 @@
+<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#222">
+  <h2 style="color:#1f4e79">Objetos Perdidos · {{ institucion }}</h2>
+  <p>Hola {{ usuario.nombre_corto }}:</p>
+  <p>Gracias por registrarte. Para activar tu cuenta, pulsa el botón (el enlace vence en {{ horas }} horas):</p>
+  <p style="text-align:center;margin:28px 0">
+    <a href="{{ enlace }}" style="background:#1f4e79;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none">Verificar mi correo</a>
+  </p>
+  <p style="font-size:12px;color:#666">Si el botón no funciona, copia este enlace: {{ enlace }}<br>Si no creaste esta cuenta, ignora este mensaje.</p>
+</div>

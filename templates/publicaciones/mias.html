@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Mis publicaciones{% endblock %}
+{% block contenido %}
+<h1 class="h4 mb-3">Mis publicaciones</h1>
+
+{% if not activas and not cerradas %}
+  <div class="text-center py-5 text-body-secondary">
+    <i class="bi bi-inbox display-4"></i>
+    <p class="mt-2">Todavía no publicaste nada.</p>
+    <a class="btn btn-outline-danger" href="{% url 'publicaciones:crear' 'perdido' %}">Perdí algo</a>
+    <a class="btn btn-success" href="{% url 'publicaciones:crear' 'encontrado' %}">Encontré algo</a>
+  </div>
+{% endif %}
+
+{% if activas %}
+<div class="list-group shadow-sm mb-4">
+  {% for p in activas %}
+  <div class="list-group-item d-flex flex-wrap gap-3 align-items-center">
+    <div class="flex-grow-1">
+      <a href="{{ p.get_absolute_url }}" class="fw-medium text-decoration-none">{{ p.titulo }}</a>
+      <div class="small text-body-secondary">{{ p.get_tipo_display }} · {{ p.categoria }} · {{ p.creado|date:"d/m/Y" }}
+        {% if p.estado == 'PUBLICADO' %} · vence el {{ p.expira_en|date:"d/m/Y" }}{% endif %}</div>
+    </div>
+    <span class="badge text-bg-{{ p.estado|color_estado }}">{{ p.get_estado_display }}</span>
+    <div class="d-flex gap-1">
+      {% if p.estado == 'PUBLICADO' %}<a class="btn btn-sm btn-outline-primary" href="{% url 'publicaciones:editar' p.pk %}" title="Editar"><i class="bi bi-pencil"></i></a>{% endif %}
+      {% if p.estado == 'SIN_RECLAMAR' %}
+        <form method="post" action="{% url 'publicaciones:republicar' p.pk %}" data-confirmar="¿Publicar de nuevo?" data-boton="Sí, republicar">{% csrf_token %}
+          <button class="btn btn-sm btn-marca" title="Republicar"><i class="bi bi-arrow-repeat"></i></button>
+        </form>
+      {% endif %}
+      {% if p.estado == 'PUBLICADO' or p.estado == 'SIN_RECLAMAR' %}
+        <form method="post" action="{% url 'publicaciones:cerrar' p.pk %}" data-confirmar="¿Cerrar «{{ p.titulo }}»?" data-detalle="Dejará de mostrarse en el tablero." data-boton="Sí, cerrar">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-secondary" title="Cerrar"><i class="bi bi-archive"></i></button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if cerradas %}
+<h2 class="h6 text-body-secondary">Cerradas</h2>
+<div class="list-group">
+  {% for p in cerradas %}
+  <a href="{{ p.get_absolute_url }}" class="list-group-item list-group-item-action d-flex justify-content-between">
+    <span>{{ p.titulo }} <span class="small text-body-secondary">· {{ p.get_tipo_display }}</span></span>
+    <span class="badge text-bg-{{ p.estado|color_estado }}">{{ p.get_estado_display }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

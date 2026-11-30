@@ -1,0 +1,21 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Inicio</a> ›
+  <a href="{% url 'admin:usuarios_postulante_changelist' %}">Postulantes</a> › Importar
+</div>
+{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  <fieldset class="module aligned">
+    {% for campo in form %}
+      <div class="form-row">
+        {{ campo.errors }}
+        <div><label>{{ campo.label }}</label> {{ campo }}</div>
+        {% if campo.help_text %}<div class="help">{{ campo.help_text }}</div>{% endif %}
+      </div>
+    {% endfor %}
+  </fieldset>
+  <div class="submit-row"><input type="submit" class="default" value="Importar"></div>
+</form>
+{% endblock %}

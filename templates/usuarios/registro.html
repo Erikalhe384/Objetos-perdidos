@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm"><div class="card-body p-4">
+      <h1 class="h4 mb-3">Crear cuenta</h1>
+      <form method="post" novalidate>{% csrf_token %}
+        {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+        <div class="mb-3 form-check-inline-lista">
+          <label class="form-label fw-medium d-block">{{ form.tipo.label }}</label>
+          {{ form.tipo }}
+          {% for e in form.tipo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="row">
+          <div class="col-md-6">{% include "includes/campo.html" with campo=form.first_name %}</div>
+          <div class="col-md-6">{% include "includes/campo.html" with campo=form.last_name %}</div>
+        </div>
+        {% include "includes/campo.html" with campo=form.email %}
+        <div data-solo="PREUNIVERSITARIO">{% include "includes/campo.html" with campo=form.codigo_postulante %}</div>
+        <div data-solo="REGULAR">{% include "includes/campo.html" with campo=form.facultad %}</div>
+        <div class="row">
+          <div class="col-md-6">{% include "includes/campo.html" with campo=form.medio_preferido %}</div>
+          <div class="col-md-6">{% include "includes/campo.html" with campo=form.telefono %}</div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">{% include "includes/campo.html" with campo=form.password1 %}</div>
+          <div class="col-md-6">{% include "includes/campo.html" with campo=form.password2 %}</div>
+        </div>
+        {% include "includes/campo.html" with campo=form.acepta %}
+        <button class="btn btn-marca w-100">Crear cuenta</button>
+      </form>
+      <p class="text-center small mt-3 mb-0">¿Ya tienes cuenta? <a href="{% url 'usuarios:login' %}">Ingresa</a></p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Muestra el código de postulante o la facultad según el tipo elegido.
+  function actualizarTipo() {
+    const sel = document.querySelector('input[name="tipo"]:checked');
+    const tipo = sel ? sel.value : "REGULAR";
+    document.querySelectorAll("[data-solo]").forEach(el => el.hidden = el.dataset.solo !== tipo);
+  }
+  document.querySelectorAll('input[name="tipo"]').forEach(r => r.addEventListener("change", actualizarTipo));
+  actualizarTipo();
+</script>
+{% endblock %}
