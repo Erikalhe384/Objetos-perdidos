@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Mis módulos{% endblock %}
+{% block contenido %}
+<p class="saludo mb-4">¡Hola <strong>{{ user.get_full_name|default:user.email }}</strong>, bienvenido al {{ sistema_nombre }}!</p>
+
+<h1 class="titulo-seccion"><i class="bi bi-stack"></i> Mis Módulos</h1>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
+  {% for m in modulos %}{% include "includes/modulo.html" %}{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Objetos perdidos{% endblock %}
+{% block contenido %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="cifra"><span class="text-danger">{{ total_perdidos }}</span>perdidos en el campus</div></div>
+  <div class="col-6 col-md-3"><div class="cifra"><span class="text-success">{{ total_encontrados }}</span>encontrados esperando dueño</div></div>
+  <div class="col-6 col-md-3"><div class="cifra"><span class="text-marca">{{ mis_activas }}</span>publicaciones tuyas activas</div></div>
+  <div class="col-6 col-md-3"><div class="cifra"><span class="text-warning-emphasis">{{ coordinaciones_pendientes|default:0 }}</span>coordinaciones por atender</div></div>
+</div>
+
+<h2 class="titulo-seccion"><i class="bi bi-stack"></i> Opciones del módulo</h2>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3 mb-4">
+  {% for m in opciones %}{% include "includes/modulo.html" %}{% endfor %}
+</div>
+
+{% if gestion %}
+<h2 class="titulo-seccion"><i class="bi bi-person-gear"></i> Gestión (administradores)</h2>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
+  {% for m in gestion %}{% include "includes/modulo.html" %}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

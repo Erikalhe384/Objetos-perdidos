@@ -17,7 +17,7 @@ from .models import Postulante, Usuario
 @require_http_methods(["GET", "POST"])
 def registro(request):
     if request.user.is_authenticated:
-        return redirect("publicaciones:tablero")
+        return redirect("inicio")
 
     if request.method == "POST":
         # Una cuenta sin verificar no bloquea el correo: quien realmente controla
@@ -63,7 +63,7 @@ def verificar(request, uidb64, token):
 
     login(request, usuario, backend="django.contrib.auth.backends.AllowAllUsersModelBackend")
     messages.success(request, f"¡Bienvenido, {usuario.nombre_corto}! Tu correo quedó verificado.")
-    return redirect("publicaciones:tablero")
+    return redirect("inicio")
 
 
 @require_http_methods(["GET", "POST"])

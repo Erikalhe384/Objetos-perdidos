@@ -1,0 +1,9 @@
+<div class="col">
+  <a class="tarjeta-modulo" href="{{ m.href }}">
+    <span class="modulo-icono"><i class="bi {{ m.icono }}"></i></span>
+    <span class="modulo-texto">
+      <span class="modulo-titulo">{{ m.titulo }}{% if m.insignia and coordinaciones_pendientes %} <span class="badge rounded-pill text-bg-warning align-middle" title="Esperan tu atención">{{ coordinaciones_pendientes }}</span>{% endif %}</span>
+      <span class="modulo-desc">{{ m.descripcion }}</span>
+    </span>
+  </a>
+</div>

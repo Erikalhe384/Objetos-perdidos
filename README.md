@@ -2,6 +2,13 @@
 
 Sistema descrito en [docs/arquitectura.md](docs/arquitectura.md) (v2).
 
+**Portal estilo SGA**
+
+* Al ingresar se ve «Mis Módulos» con tarjetas: *Objetos perdidos*, *Mi perfil* y, para administradores, *Administración*.
+* Dentro de *Objetos perdidos* (`/objetos/`) están sus opciones: Tablero, Reportar pérdida, Reportar hallazgo, Mis publicaciones, Coordinaciones de entrega y Puntos de custodia, más un bloque de Gestión para administradores.
+* Cada pantalla del módulo muestra migas de pan y pestañas con esas opciones.
+* Para sumar módulos u opciones se edita `portal/modulos.py`. El nombre del portal se define con `NOMBRE_SISTEMA` en `.env`.
+
 **Incremento 1 — Publicación y búsqueda**
 
 * Registro con correo institucional y verificación por correo; preuniversitarios con código de postulante.
@@ -72,6 +79,7 @@ Instala `psycopg[binary]`, define `DB_ENGINE=postgresql` y las variables `DB_*` 
 | `config/` | Configuración (lee `.env`), URLs raíz |
 | `usuarios/` | Usuario personalizado (login por correo), facultades, postulantes, registro y verificación |
 | `publicaciones/` | Categorías, puntos de custodia, publicaciones, bitácora de estados, procesamiento de imágenes |
+| `portal/` | Pantalla «Mis Módulos», catálogo de módulos y barra de navegación del módulo |
 | `coordinaciones/` | Solicitudes, PIN, intentos, vencimientos y avisos (`servicios.py` concentra las reglas) |
 | `templates/`, `static/` | Bootstrap 5, Bootstrap Icons, SweetAlert2 |
 

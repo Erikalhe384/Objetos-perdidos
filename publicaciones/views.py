@@ -2,25 +2,37 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Count, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
+from portal.modulos import GESTION_OBJETOS, OPCIONES_OBJETOS, armar
+
 from .forms import FiltroForm, PublicacionForm
-from .models import Publicacion, RegistroEstado
+from .models import Publicacion, PuntoCustodia, RegistroEstado
 
 
-def inicio(request):
-    if request.user.is_authenticated:
-        return redirect("publicaciones:tablero")
-    # Sin sesión solo se muestran totales: las publicaciones son visibles para la comunidad registrada.
-    activas = Publicacion.objects.filter(estado__in=Publicacion.ESTADOS_VISIBLES)
-    return render(request, "inicio.html", {
-        "total_perdidos": activas.filter(tipo=Publicacion.Tipo.PERDIDO).count(),
-        "total_encontrados": activas.filter(tipo=Publicacion.Tipo.ENCONTRADO).count(),
-        "total_entregados": Publicacion.objects.filter(
-            estado__in=[Publicacion.Estado.ENTREGADO, Publicacion.Estado.ENTREGADO_VERIFICADO]).count(),
+@login_required
+def modulo(request):
+    """Pantalla de entrada del módulo Objetos perdidos: sus opciones como tarjetas."""
+    visibles = Publicacion.objects.filter(estado__in=Publicacion.ESTADOS_VISIBLES)
+    return render(request, "publicaciones/modulo.html", {
+        "opciones": armar(OPCIONES_OBJETOS, request.user),
+        "gestion": armar(GESTION_OBJETOS, request.user) if request.user.is_staff else [],
+        "total_perdidos": visibles.filter(tipo=Publicacion.Tipo.PERDIDO).count(),
+        "total_encontrados": visibles.filter(tipo=Publicacion.Tipo.ENCONTRADO).count(),
+        "mis_activas": request.user.publicaciones.exclude(estado__in=Publicacion.ESTADOS_FINALES).count(),
     })
+
+
+@login_required
+def custodia(request):
+    puntos = (PuntoCustodia.objects.filter(activo=True)
+              .annotate(en_custodia=Count("publicacion", filter=Q(
+                  publicacion__estado__in=Publicacion.ESTADOS_VISIBLES,
+                  publicacion__tipo=Publicacion.Tipo.ENCONTRADO))))
+    return render(request, "publicaciones/custodia.html", {"puntos": puntos})
 
 
 @login_required

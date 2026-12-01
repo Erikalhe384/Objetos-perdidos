@@ -5,7 +5,9 @@ from . import views
 app_name = "publicaciones"
 
 urlpatterns = [
-    path("", views.tablero, name="tablero"),
+    path("", views.modulo, name="modulo"),
+    path("tablero/", views.tablero, name="tablero"),
+    path("custodia/", views.custodia, name="custodia"),
     path("mias/", views.mis_publicaciones, name="mias"),
     path("publicar/<str:tipo>/", views.crear, name="crear"),
     path("<int:pk>/", views.detalle, name="detalle"),

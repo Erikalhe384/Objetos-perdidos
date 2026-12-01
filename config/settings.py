@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "usuarios",
     "publicaciones",
     "coordinaciones",
+    "portal",
 ]
 
 MIDDLEWARE = [
@@ -92,6 +93,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "coordinaciones.context_processors.pendientes",
+                "portal.context_processors.portal",
             ],
         },
     },
@@ -129,7 +131,7 @@ AUTH_USER_MODEL = "usuarios.Usuario"
 # Permite que el formulario de login distinga "cuenta sin verificar".
 AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.AllowAllUsersModelBackend"]
 LOGIN_URL = "usuarios:login"
-LOGIN_REDIRECT_URL = "publicaciones:tablero"
+LOGIN_REDIRECT_URL = "inicio"
 LOGOUT_REDIRECT_URL = "inicio"
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -180,6 +182,8 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Objetos Perdidos <no-responder@l
 
 OBJPER = {
     "NOMBRE_INSTITUCION": env("NOMBRE_INSTITUCION", "Universidad"),
+    # Nombre del portal que agrupa los módulos (saludo y barra superior).
+    "NOMBRE_SISTEMA": env("NOMBRE_SISTEMA", "Sistema de Gestión Académica"),
     # Dirección pública del sitio, para los enlaces de los correos que envían las tareas programadas.
     "SITIO_URL": env("SITIO_URL", "http://127.0.0.1:8000"),
     # Código de país que se antepone a los números locales en los enlaces de WhatsApp.

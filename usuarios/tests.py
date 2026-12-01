@@ -56,7 +56,7 @@ class RegistroTests(TestCase):
         self.post()
         enlace = enlace_del_correo()
         r = self.client.get(enlace)
-        self.assertRedirects(r, reverse("publicaciones:tablero"))
+        self.assertRedirects(r, reverse("inicio"))
         u = Usuario.objects.get(email="ana@uni.edu")
         self.assertTrue(u.is_active and u.email_verificado)
         self.client.logout()

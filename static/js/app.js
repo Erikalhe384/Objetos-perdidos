@@ -95,3 +95,10 @@ document.addEventListener("submit", async (ev) => {
 document.addEventListener("input", (ev) => {
   if (ev.target.matches(".input-pin")) ev.target.value = ev.target.value.replace(/\D/g, "").slice(0, 4);
 });
+
+// Barra del módulo en pantallas angostas: mostrar la pestaña activa.
+(() => {
+  const barra = document.querySelector(".pestanas-modulo");
+  const activa = barra?.querySelector(".active");
+  if (activa) barra.scrollLeft = activa.parentElement.offsetLeft - (barra.clientWidth - activa.offsetWidth) / 2;
+})();
