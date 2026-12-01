@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Bitácora{% endblock %}
+{% block contenido %}
+{% include "auditoria/_nav.html" %}
+<h1 class="h4 mb-3">Bitácora de estados</h1>
+
+<form method="get" class="card border-0 shadow-sm mb-4"><div class="card-body">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-lg-4"><label class="form-label small" for="{{ filtro.q.id_for_label }}">{{ filtro.q.label }}</label>{{ filtro.q|bs }}</div>
+    <div class="col-6 col-lg-3"><label class="form-label small" for="{{ filtro.estado.id_for_label }}">{{ filtro.estado.label }}</label>{{ filtro.estado|bs }}</div>
+    <div class="col-6 col-lg-2"><label class="form-label small" for="{{ filtro.desde.id_for_label }}">{{ filtro.desde.label }}</label>{{ filtro.desde|bs }}</div>
+    <div class="col-6 col-lg-2"><label class="form-label small" for="{{ filtro.hasta.id_for_label }}">{{ filtro.hasta.label }}</label>{{ filtro.hasta|bs }}</div>
+    <div class="col-6 col-lg-1 d-grid"><button class="btn btn-marca"><i class="bi bi-funnel"></i><span class="visually-hidden">Filtrar</span></button></div>
+  </div>
+</div></form>
+
+<div class="table-responsive bg-white rounded shadow-sm">
+  <table class="table table-sm align-middle mb-0 small">
+    <thead><tr><th>Fecha</th><th>Publicación</th><th>Cambio</th><th>Nota</th><th>Actor</th></tr></thead>
+    <tbody>
+      {% for r in pagina %}
+      <tr>
+        <td class="text-nowrap">{{ r.fecha|date:"d/m/Y H:i" }}</td>
+        <td><a href="{{ r.publicacion.get_absolute_url }}">#{{ r.publicacion_id }} {{ r.publicacion.titulo|truncatechars:40 }}</a></td>
+        <td class="text-nowrap">{% if r.anterior and r.anterior != r.nuevo %}<span class="text-body-secondary">{{ r.anterior|etiqueta_estado }} →</span> {% endif %}<span class="badge text-bg-{{ r.nuevo|color_estado }}">{{ r.nuevo|etiqueta_estado }}</span></td>
+        <td>{{ r.nota }}</td>
+        <td>{{ r.actor.get_full_name|default:"Sistema" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-center text-body-secondary py-4">Sin registros para estos filtros.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pagina.has_other_pages %}
+<nav class="mt-3" aria-label="Páginas"><ul class="pagination pagination-sm justify-content-center">
+  {% if pagina.has_previous %}<li class="page-item"><a class="page-link" href="?{{ parametros }}&pagina={{ pagina.previous_page_number }}">Anterior</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">{{ pagina.number }} de {{ pagina.paginator.num_pages }}</span></li>
+  {% if pagina.has_next %}<li class="page-item"><a class="page-link" href="?{{ parametros }}&pagina={{ pagina.next_page_number }}">Siguiente</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

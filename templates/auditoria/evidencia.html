@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% load ui %}
+{% block titulo %}Evidencia · {{ p.titulo }}{% endblock %}
+{% block contenido %}
+{% include "auditoria/_nav.html" %}
+<nav class="small mb-3"><a href="{% url 'auditoria:evidencias' %}"><i class="bi bi-arrow-left"></i> Evidencias</a></nav>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+  <h1 class="h4 mb-0">{{ p.titulo }}</h1>
+  <span class="badge text-bg-{% if e.estado == 'APROBADA' %}primary{% elif e.estado == 'RECHAZADA' %}secondary{% else %}info{% endif %}">{{ e.get_estado_display }}</span>
+</div>
+<p class="small text-body-secondary mb-4">Publicación #{{ p.pk }} · {{ p.get_tipo_display }} · {{ p.categoria }} · <a href="{{ p.get_absolute_url }}">ver publicación</a> · <a href="{{ c.get_absolute_url }}">ver coordinación</a></p>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    {% if e.archivo %}
+      <a href="{% url 'auditoria:archivo' e.pk %}" target="_blank" rel="noopener"><img src="{% url 'auditoria:archivo' e.pk %}" alt="Evidencia de la entrega" class="evidencia-grande"></a>
+    {% else %}
+      <div class="alert alert-light border small">El archivo se eliminó por la política de retención.</div>
+    {% endif %}
+  </div>
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body small">
+      <h2 class="h6">Relato de {{ e.subida_por.get_full_name }}</h2>
+      <p class="text-body-secondary mb-1">{% if e.subida_por_id == c.dueno_id %}Dueño del objeto{% else %}Quien entregó el objeto{% endif %} · {{ e.fecha|date:"d/m/Y H:i" }}</p>
+      <p class="mb-0" style="white-space: pre-line">{{ e.comentario }}</p>
+    </div></div>
+
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body small">
+      <h2 class="h6">Respuesta de la otra parte</h2>
+      {% if e.respuesta %}
+        <p class="mb-1 {% if e.respuesta == 'OBJETA' %}text-danger{% else %}text-success{% endif %}"><strong>{{ e.respondida_por.get_full_name }}</strong>: {{ e.get_respuesta_display|lower }} · {{ e.respondida_en|date:"d/m H:i" }}</p>
+        {% if e.texto_respuesta %}<p class="mb-0">«{{ e.texto_respuesta }}»</p>{% endif %}
+      {% elif e.plazo_vencido %}
+        <p class="mb-0 text-body-secondary">No respondió dentro del plazo ({{ e.plazo_objecion|date:"d/m H:i" }}).</p>
+      {% else %}
+        <p class="mb-0 text-body-secondary">Puede responder hasta el {{ e.plazo_objecion|date:"d/m H:i" }}.</p>
+      {% endif %}
+    </div></div>
+
+    <div class="card border-0 shadow-sm mb-3"><div class="card-body small">
+      <h2 class="h6">Coordinación</h2>
+      <dl class="row mb-0">
+        <dt class="col-5">Dueño</dt><dd class="col-7">{{ c.dueno.get_full_name }}</dd>
+        <dt class="col-5">Hallador</dt><dd class="col-7">{{ c.hallador.get_full_name }}</dd>
+        <dt class="col-5">Solicitada</dt><dd class="col-7">{{ c.solicitada|date:"d/m/Y H:i" }}</dd>
+        {% if c.aceptada %}<dt class="col-5">Aceptada</dt><dd class="col-7">{{ c.aceptada|date:"d/m/Y H:i" }}</dd>{% endif %}
+        <dt class="col-5">Estado previo</dt><dd class="col-7">{{ e.estado_previo|lower|capfirst }}</dd>
+      </dl>
+      <p class="mt-2 mb-0 text-body-secondary" style="white-space: pre-line">Mensaje inicial: {{ c.mensaje }}</p>
+    </div></div>
+
+    {% if e.estado == 'PENDIENTE' %}
+      <div class="d-flex flex-wrap gap-2">
+        {% if e.lista_para_decidir %}
+        <form method="post" action="{% url 'auditoria:aprobar' e.pk %}" data-confirmar="¿Aprobar la evidencia?" data-detalle="La publicación quedará como «Entregado (verificado)»." data-motivo="Nota para las partes (opcional)" data-boton="Sí, aprobar">{% csrf_token %}
+          <button class="btn btn-success"><i class="bi bi-check-lg"></i> Aprobar</button>
+        </form>
+        {% else %}
+          <button class="btn btn-success" disabled title="Espera la confirmación o el fin del plazo"><i class="bi bi-check-lg"></i> Aprobar</button>
+        {% endif %}
+        <form method="post" action="{% url 'auditoria:rechazar' e.pk %}" data-confirmar="¿Rechazar la evidencia?" data-detalle="La publicación volverá al tablero." data-motivo="Motivo para las partes (opcional)" data-boton="Sí, rechazar">{% csrf_token %}
+          <button class="btn btn-outline-danger"><i class="bi bi-x-lg"></i> Rechazar</button>
+        </form>
+      </div>
+      {% if not e.lista_para_decidir %}<p class="small text-body-secondary mt-2 mb-0">Podrás aprobarla cuando la otra parte confirme o cuando termine el plazo ({{ e.plazo_objecion|date:"d/m H:i" }}).</p>{% endif %}
+    {% else %}
+      <div class="alert alert-light border small mb-0">{{ e.get_estado_display }} por {{ e.decidida_por.get_full_name|default:"la administración" }} el {{ e.decidida_en|date:"d/m/Y H:i" }}.{% if e.nota_decision %}<br>Nota: {{ e.nota_decision }}{% endif %}</div>
+    {% endif %}
+  </div>
+</div>
+
+{% if historial %}
+<div class="mt-5">
+  <h2 class="h6 text-body-secondary">Bitácora de la publicación</h2>
+  <ul class="list-unstyled small">
+    {% for h in historial %}<li>{{ h.fecha|date:"d/m/Y H:i" }} · {{ h.nota|default:h.nuevo }}{% if h.actor %} · {{ h.actor.get_full_name }}{% endif %}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

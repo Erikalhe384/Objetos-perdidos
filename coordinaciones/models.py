@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.urls import reverse
+from django.utils import timezone
 
 
 class CoordinacionQuerySet(models.QuerySet):
@@ -16,10 +17,14 @@ class CoordinacionQuerySet(models.QuerySet):
         ).distinct()
 
     def por_atender(self, usuario):
-        """Solicitudes que el usuario debe responder y entregas activas en las que participa."""
+        """Solicitudes que debe responder, entregas activas y evidencias de la otra parte por revisar."""
+        evidencia_ajena = Q(
+            estado="REVISION", evidencias__estado="PENDIENTE", evidencias__respuesta="",
+            evidencias__plazo_objecion__gt=timezone.now(),
+        ) & ~Q(evidencias__subida_por=usuario)
         return self.de_usuario(usuario).filter(
-            Q(estado="ACTIVA") | (Q(estado="SOLICITADA") & ~Q(solicitante=usuario))
-        )
+            Q(estado="ACTIVA") | (Q(estado="SOLICITADA") & ~Q(solicitante=usuario)) | evidencia_ajena
+        ).distinct()
 
 
 class Coordinacion(models.Model):
@@ -35,6 +40,7 @@ class Coordinacion(models.Model):
         CANCELADA = "CANCELADA", "Cancelada"
         VENCIDA = "VENCIDA", "Vencida"
         BLOQUEADA = "BLOQUEADA", "Bloqueada"
+        REVISION = "REVISION", "En revisión"
 
     ESTADOS_EN_CURSO = (Estado.SOLICITADA, Estado.ACTIVA)
 

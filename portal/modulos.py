@@ -45,28 +45,40 @@ OPCIONES_OBJETOS = [
      "icono": "bi-card-checklist", "url": "publicaciones:mias"},
     {"clave": "coordinaciones", "titulo": "Coordinaciones de entrega", "corto": "Coordinaciones",
      "descripcion": "Solicitudes, contactos y PIN de entrega.",
-     "icono": "bi-people", "url": "coordinaciones:lista", "insignia": True},
+     "icono": "bi-people", "url": "coordinaciones:lista", "insignia": "coordinaciones"},
     {"clave": "custodia", "titulo": "Puntos de custodia", "corto": "Puntos de custodia",
      "descripcion": "Dónde dejar y recoger objetos encontrados.",
      "icono": "bi-shield-check", "url": "publicaciones:custodia"},
+    {"clave": "auditoria", "titulo": "Auditoría", "corto": "Auditoría",
+     "descripcion": "Evidencias, desbloqueos, bitácora y estadísticas.",
+     "icono": "bi-clipboard-check", "url": "auditoria:evidencias", "admin": True, "insignia": "auditoria"},
 ]
 
 GESTION_OBJETOS = [
+    {"titulo": "Evidencias de entrega", "descripcion": "Auditar entregas sin PIN y sus objeciones.",
+     "icono": "bi-camera", "url": "auditoria:evidencias", "insignia": "evidencias"},
+    {"titulo": "Desbloqueos", "descripcion": "Coordinaciones bloqueadas y usuarios con intentos agotados.",
+     "icono": "bi-unlock", "url": "auditoria:desbloqueos", "insignia": "bloqueos"},
+    {"titulo": "Bitácora de estados", "descripcion": "Historial de cambios de cada publicación.",
+     "icono": "bi-clock-history", "url": "auditoria:bitacora"},
+    {"titulo": "Estadísticas", "descripcion": "Objetos por facultad, categoría y periodo académico.",
+     "icono": "bi-bar-chart-line", "url": "auditoria:estadisticas"},
     {"titulo": "Gestión de publicaciones", "descripcion": "Revisar, ocultar o corregir avisos.",
      "icono": "bi-journal-text", "url": "admin:publicaciones_publicacion_changelist"},
-    {"titulo": "Gestión de coordinaciones", "descripcion": "Reactivar bloqueos o anular acuerdos.",
-     "icono": "bi-shield-lock", "url": "admin:coordinaciones_coordinacion_changelist"},
     {"titulo": "Puntos y custodios", "descripcion": "Puntos de custodia y personal asignado.",
      "icono": "bi-building", "url": "admin:publicaciones_puntocustodia_changelist"},
     {"titulo": "Categorías", "descripcion": "Catálogo de tipos de objeto.",
      "icono": "bi-tags", "url": "admin:publicaciones_categoria_changelist"},
+    {"titulo": "Periodos académicos", "descripcion": "Ciclos para filtrar las estadísticas.",
+     "icono": "bi-calendar-range", "url": "admin:auditoria_periodoacademico_changelist"},
 ]
 
 
 def armar(lista, usuario):
     """Resuelve las URL y quita lo que el usuario no puede ver."""
     return [dict(m, href=reverse(m["url"], args=m.get("args", [])))
-            for m in lista if not m.get("staff") or usuario.is_staff]
+            for m in lista
+            if (not m.get("staff") or usuario.is_staff) and (not m.get("admin") or usuario.es_admin)]
 
 
 def opcion_activa(match):
@@ -75,6 +87,8 @@ def opcion_activa(match):
         return None
     if match.app_name == "coordinaciones":
         return "coordinaciones"
+    if match.app_name == "auditoria":
+        return "auditoria"
     if match.app_name != "publicaciones":
         return None
     nombre = match.url_name

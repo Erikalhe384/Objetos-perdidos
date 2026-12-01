@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from portal.modulos import GESTION_OBJETOS, OPCIONES_OBJETOS, armar
 
+from .coincidencias import posibles_coincidencias
 from .forms import FiltroForm, PublicacionForm
 from .models import Publicacion, PuntoCustodia, RegistroEstado
 
@@ -18,8 +19,9 @@ def modulo(request):
     """Pantalla de entrada del módulo Objetos perdidos: sus opciones como tarjetas."""
     visibles = Publicacion.objects.filter(estado__in=Publicacion.ESTADOS_VISIBLES)
     return render(request, "publicaciones/modulo.html", {
-        "opciones": armar(OPCIONES_OBJETOS, request.user),
-        "gestion": armar(GESTION_OBJETOS, request.user) if request.user.is_staff else [],
+        # La opción Auditoría queda solo como pestaña: sus secciones aparecen en el bloque de Gestión.
+        "opciones": [o for o in armar(OPCIONES_OBJETOS, request.user) if not o.get("admin")],
+        "gestion": armar(GESTION_OBJETOS, request.user) if request.user.es_admin else [],
         "total_perdidos": visibles.filter(tipo=Publicacion.Tipo.PERDIDO).count(),
         "total_encontrados": visibles.filter(tipo=Publicacion.Tipo.ENCONTRADO).count(),
         "mis_activas": request.user.publicaciones.exclude(estado__in=Publicacion.ESTADOS_FINALES).count(),
@@ -64,6 +66,9 @@ def detalle(request, pk):
         "historial": publicacion.historial.select_related("actor")[:10] if es_autor else None,
         # Solo quien participa ve el enlace a la coordinación en curso.
         "coordinacion": en_curso if en_curso and en_curso.participa(request.user) else None,
+        # Al autor se le sugieren avisos del tipo opuesto que podrían ser el mismo objeto.
+        "coincidencias": posibles_coincidencias(publicacion)
+        if es_autor and publicacion.estado == Publicacion.Estado.PUBLICADO else None,
     })
 
 
@@ -82,7 +87,13 @@ def crear(request, tipo):
             publicacion.save()
             RegistroEstado.objects.create(publicacion=publicacion, nuevo=publicacion.estado,
                                           actor=request.user, nota="Publicación creada")
-        messages.success(request, "¡Publicado! Ya aparece en el tablero.")
+        sugeridas = len(posibles_coincidencias(publicacion))
+        mensaje = "¡Publicado! Ya aparece en el tablero."
+        if sugeridas == 1:
+            mensaje += " Encontramos 1 posible coincidencia: revísala abajo."
+        elif sugeridas:
+            mensaje += f" Encontramos {sugeridas} posibles coincidencias: revísalas abajo."
+        messages.success(request, mensaje)
         return redirect(publicacion)
     return render(request, "publicaciones/form.html", {"form": form, "tipo": tipo, "editando": False})
 

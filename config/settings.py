@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     "publicaciones",
     "coordinaciones",
     "portal",
+    "auditoria",
 ]
 
 MIDDLEWARE = [
@@ -94,6 +95,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "coordinaciones.context_processors.pendientes",
                 "portal.context_processors.portal",
+                "auditoria.context_processors.pendientes",
             ],
         },
     },
@@ -159,6 +161,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = Path(env("MEDIA_ROOT", BASE_DIR / "media"))
+# Evidencias de entrega: fuera de MEDIA, solo accesibles mediante una vista con permisos.
+EVIDENCIAS_ROOT = Path(env("EVIDENCIAS_ROOT", BASE_DIR / "privado" / "evidencias"))
 
 # Tamaño máximo aceptado en la subida, antes de comprimir.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
@@ -198,6 +202,9 @@ OBJPER = {
     "HORAS_VENCE_COORDINACION": 72,
     "DIAS_EVIDENCIA_TRAS_VENCER": 7,
     "HORAS_OBJECION_EVIDENCIA": 48,
+    "DIAS_RETENCION_EVIDENCIA": 180,
+    # Margen de días entre la fecha de pérdida y la de hallazgo para sugerir coincidencias.
+    "DIAS_COINCIDENCIA": 15,
     "DIAS_SIN_RECLAMAR": 30,
     "IMAGEN_MAX_BYTES": 2 * 1024 * 1024,
     "IMAGEN_SUBIDA_MAX_BYTES": 10 * 1024 * 1024,

@@ -18,12 +18,18 @@ class PortalTests(TestCase):
         self.assertContains(r, reverse("publicaciones:modulo"))
         self.assertNotContains(r, "Administración</span>")
 
-    def test_staff_ve_modulo_administracion_y_gestion(self):
+    def test_staff_ve_modulo_administracion_y_admin_ve_gestion(self):
         self.usuario.is_staff = True
         self.usuario.save()
         self.client.force_login(self.usuario)
         self.assertContains(self.client.get(reverse("inicio")), "Administración")
-        self.assertContains(self.client.get(reverse("publicaciones:modulo")), "Gestión de coordinaciones")
+        # El bloque de Gestión (auditoría) es solo para el rol Administrador.
+        self.assertNotContains(self.client.get(reverse("publicaciones:modulo")), "Evidencias de entrega")
+        self.usuario.rol = Usuario.Rol.ADMIN
+        self.usuario.save()
+        r = self.client.get(reverse("publicaciones:modulo"))
+        self.assertContains(r, "Evidencias de entrega")
+        self.assertContains(r, "Auditoría")
 
     def test_modulo_objetos_lista_opciones_y_requiere_sesion(self):
         self.assertEqual(self.client.get(reverse("publicaciones:modulo")).status_code, 302)
@@ -32,7 +38,7 @@ class PortalTests(TestCase):
         for texto in ("Tablero de objetos", "Reportar pérdida", "Reportar hallazgo",
                       "Mis publicaciones", "Coordinaciones de entrega", "Puntos de custodia"):
             self.assertContains(r, texto)
-        self.assertNotContains(r, "Gestión de coordinaciones")
+        self.assertNotContains(r, "Evidencias de entrega")
 
     def test_pestana_activa_en_vistas_del_modulo(self):
         self.client.force_login(self.usuario)

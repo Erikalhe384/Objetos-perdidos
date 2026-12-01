@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from auditoria.servicios import limpiar_evidencias
 from coordinaciones.servicios import procesar_vencimientos as vencer_coordinaciones
 from publicaciones.models import Publicacion
 
@@ -8,7 +9,8 @@ from publicaciones.models import Publicacion
 class Command(BaseCommand):
     help = (
         "Tarea programada (cada 15 min): vence solicitudes (48 h) y coordinaciones (72 h), "
-        "envía recordatorios (24 h) y pasa a SIN_RECLAMAR las publicaciones vencidas."
+        "envía recordatorios (24 h), pasa a SIN_RECLAMAR las publicaciones vencidas y borra "
+        "los archivos de evidencias decididas hace más de 180 días."
     )
 
     def handle(self, *args, **opciones):
@@ -29,3 +31,5 @@ class Command(BaseCommand):
             ):
                 total += 1
         self.stdout.write(self.style.SUCCESS(f"{total} publicaciones pasaron a SIN_RECLAMAR."))
+        borradas = limpiar_evidencias()
+        self.stdout.write(f"{borradas} archivos de evidencia eliminados por retención.")

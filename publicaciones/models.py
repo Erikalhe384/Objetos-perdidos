@@ -152,7 +152,7 @@ class Publicacion(models.Model):
                                       actor=actor, nota=nota)
 
     def coordinacion_en_curso(self):
-        return self.coordinaciones.filter(estado__in=["SOLICITADA", "ACTIVA"]).first()
+        return self.coordinaciones.filter(estado__in=["SOLICITADA", "ACTIVA", "REVISION"]).first()
 
     def cerrar_por_autor(self, actor):
         return self.transicionar(

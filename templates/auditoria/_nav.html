@@ -1,0 +1,6 @@
+<ul class="nav nav-pills small mb-4 gap-1 flex-nowrap overflow-auto">
+  <li class="nav-item"><a class="nav-link text-nowrap{% if seccion == 'evidencias' %} active{% endif %}" href="{% url 'auditoria:evidencias' %}"><i class="bi bi-camera"></i> Evidencias{% if evidencias_pendientes %} <span class="badge rounded-pill text-bg-warning">{{ evidencias_pendientes }}</span>{% endif %}</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap{% if seccion == 'desbloqueos' %} active{% endif %}" href="{% url 'auditoria:desbloqueos' %}"><i class="bi bi-unlock"></i> Desbloqueos{% if bloqueos_pendientes %} <span class="badge rounded-pill text-bg-warning">{{ bloqueos_pendientes }}</span>{% endif %}</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap{% if seccion == 'bitacora' %} active{% endif %}" href="{% url 'auditoria:bitacora' %}"><i class="bi bi-clock-history"></i> Bitácora</a></li>
+  <li class="nav-item"><a class="nav-link text-nowrap{% if seccion == 'estadisticas' %} active{% endif %}" href="{% url 'auditoria:estadisticas' %}"><i class="bi bi-bar-chart-line"></i> Estadísticas</a></li>
+</ul>

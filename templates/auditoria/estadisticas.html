@@ -1,0 +1,84 @@
+{% extends "base.html" %}{% load static %}
+{% block titulo %}Estadísticas{% endblock %}
+{% block contenido %}
+{% include "auditoria/_nav.html" %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Estadísticas</h1>
+    <p class="small text-body-secondary mb-0">Publicaciones creadas del {{ datos.inicio|date:"d/m/Y" }} al {{ datos.fin|date:"d/m/Y" }}.</p>
+  </div>
+  <form method="get" class="d-flex gap-2 align-items-end">
+    <div>
+      <label class="form-label small mb-1" for="periodo">Periodo académico</label>
+      <select class="form-select form-select-sm" id="periodo" name="periodo" onchange="this.form.submit()">
+        <option value="">Últimos 12 meses</option>
+        {% for per in periodos %}<option value="{{ per.pk }}"{% if per == periodo %} selected{% endif %}>{{ per.nombre }} ({{ per.inicio|date:"d/m/y" }} – {{ per.fin|date:"d/m/y" }})</option>{% endfor %}
+      </select>
+    </div>
+    <noscript><button class="btn btn-sm btn-marca">Ver</button></noscript>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2"><div class="cifra"><span>{{ datos.total }}</span>publicaciones<br><small>{{ datos.perdidos }} perdidos · {{ datos.encontrados }} encontrados</small></div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="cifra"><span>{{ datos.devueltos }}</span>objetos devueltos</div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="cifra"><span>{% if datos.tasa is not None %}{{ datos.tasa }} %{% else %}—{% endif %}</span>tasa de devolución</div></div>
+  <div class="col-6 col-md-4 col-xl-2"><div class="cifra"><span>{% if datos.mediana_dias is not None %}{{ datos.mediana_dias }}{% else %}—{% endif %}</span>días hasta la entrega (mediana)</div></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="cifra d-block text-decoration-none" href="{% url 'auditoria:desbloqueos' %}"><span class="text-body">{{ datos.bloqueos }}</span>coordinaciones bloqueadas</a></div>
+  <div class="col-6 col-md-4 col-xl-2"><a class="cifra d-block text-decoration-none" href="{% url 'auditoria:evidencias' %}"><span class="text-body">{{ datos.evidencias_pendientes }}</span>evidencias por revisar</a></div>
+</div>
+
+{% if not datos.total %}
+  <div class="text-center py-5 text-body-secondary">
+    <i class="bi bi-bar-chart display-4"></i>
+    <p class="mt-2 mb-0">No hay publicaciones en este periodo.</p>
+  </div>
+{% else %}
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <h2 class="h6 mb-0">Publicaciones por {% if datos.serie.semanal %}semana{% else %}mes{% endif %}</h2>
+      <p class="small text-body-secondary">Los picos suelen coincidir con exámenes y eventos masivos.</p>
+      <div class="grafico grafico-alto"><canvas id="g-tiempo" role="img" aria-label="Publicaciones de objetos perdidos y encontrados a lo largo del periodo"></canvas></div>
+      <details class="small mt-2"><summary>Ver tabla</summary>
+        <div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>{% if datos.serie.semanal %}Semana del{% else %}Mes{% endif %}</th><th class="text-end">Perdidos</th><th class="text-end">Encontrados</th></tr></thead><tbody>
+          {% for fila in tabla_tiempo %}<tr><td>{{ fila.0 }}</td><td class="text-end">{{ fila.1 }}</td><td class="text-end">{{ fila.2 }}</td></tr>{% endfor %}
+        </tbody></table></div>
+      </details>
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <h2 class="h6">Por facultad</h2>
+      <div class="grafico" style="height: {{ alto_facultades }}px"><canvas id="g-facultad" role="img" aria-label="Objetos perdidos y encontrados por facultad"></canvas></div>
+      <details class="small mt-2"><summary>Ver tabla</summary>
+        <table class="table table-sm mb-0"><thead><tr><th>Facultad</th><th class="text-end">Perdidos</th><th class="text-end">Encontrados</th><th class="text-end">Total</th></tr></thead><tbody>
+          {% for f in datos.facultades %}<tr><td>{{ f.nombre }}</td><td class="text-end">{{ f.perdidos }}</td><td class="text-end">{{ f.encontrados }}</td><td class="text-end">{{ f.total }}</td></tr>{% endfor %}
+        </tbody></table>
+      </details>
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <h2 class="h6">Por categoría</h2>
+      <div class="grafico" style="height: {{ alto_categorias }}px"><canvas id="g-categoria" role="img" aria-label="Publicaciones y objetos devueltos por categoría"></canvas></div>
+      <details class="small mt-2"><summary>Ver tabla</summary>
+        <table class="table table-sm mb-0"><thead><tr><th>Categoría</th><th class="text-end">Publicaciones</th><th class="text-end">Devueltos</th><th class="text-end">Tasa</th></tr></thead><tbody>
+          {% for c in datos.categorias %}<tr><td>{{ c.etiqueta }}</td><td class="text-end">{{ c.total }}</td><td class="text-end">{{ c.devueltos }}</td><td class="text-end">{{ c.tasa }} %</td></tr>{% endfor %}
+        </tbody></table>
+      </details>
+    </div></div>
+  </div>
+</div>
+{{ grafico|json_script:"datos-graficos" }}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if datos.total %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/estadisticas.js' %}"></script>
+{% endif %}
+{% endblock %}

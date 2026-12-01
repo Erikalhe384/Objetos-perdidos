@@ -4,6 +4,8 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
+from auditoria import servicios as auditoria
+from auditoria.forms import EvidenciaForm
 from publicaciones.models import Publicacion
 
 from . import servicios
@@ -94,6 +96,16 @@ def detalle(request, pk):
         "rasgo": c.publicacion.rasgo_verificador if c.puede_responder(usuario) else "",
         "vence_en": c.vence_en(),
     }
+    # Evidencia excepcional de entrega (cuando no se ingresó el PIN).
+    evidencia = c.evidencias.select_related("subida_por", "respondida_por").first()
+    contexto.update({
+        "evidencia": evidencia,
+        "puede_subir_evidencia": participa and auditoria.motivo_no_subir(c, usuario) is None,
+        "form_evidencia": EvidenciaForm(),
+        "responder_evidencia": bool(
+            evidencia and evidencia.estado == evidencia.Estado.PENDIENTE and not evidencia.respuesta
+            and not evidencia.plazo_vencido and auditoria.puede_responder(evidencia, usuario)),
+    })
     return render(request, "coordinaciones/detalle.html", contexto)
 
 

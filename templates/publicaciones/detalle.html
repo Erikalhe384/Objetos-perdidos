@@ -31,7 +31,7 @@
     {% if coordinacion %}
       <a class="alert alert-warning d-flex align-items-center gap-2 text-decoration-none" href="{{ coordinacion.get_absolute_url }}">
         <i class="bi bi-people fs-4"></i>
-        <span>{% if coordinacion.estado == 'SOLICITADA' %}{% if coordinacion.solicitante_id == user.pk %}Tu solicitud está esperando respuesta.{% else %}<strong>{{ coordinacion.solicitante.get_full_name }}</strong> envió una solicitud. Revísala y responde.{% endif %}{% else %}Coordinación de entrega activa: ver contactos y PIN.{% endif %}</span>
+        <span>{% if coordinacion.estado == 'SOLICITADA' %}{% if coordinacion.solicitante_id == user.pk %}Tu solicitud está esperando respuesta.{% else %}<strong>{{ coordinacion.solicitante.get_full_name }}</strong> envió una solicitud. Revísala y responde.{% endif %}{% elif coordinacion.estado == 'REVISION' %}La entrega está en revisión con una evidencia: ver detalles.{% else %}Coordinación de entrega activa: ver contactos y PIN.{% endif %}</span>
         <i class="bi bi-chevron-right ms-auto"></i>
       </a>
     {% endif %}
@@ -69,6 +69,25 @@
     {% endif %}
   </div>
 </div>
+
+{% if coincidencias is not None %}
+<section class="mt-5" aria-labelledby="titulo-coincidencias">
+  <h2 class="titulo-seccion" id="titulo-coincidencias"><i class="bi bi-intersect"></i> Posibles coincidencias</h2>
+  {% if coincidencias %}
+    <p class="small text-body-secondary">Avisos de objetos {% if p.tipo == 'PERDIDO' %}encontrados{% else %}perdidos{% endif %} de la misma categoría y fechas cercanas. {% if p.tipo == 'PERDIDO' %}Si alguno es tuyo, ábrelo y pulsa «Es mío».{% else %}Si alguno parece ser el objeto que encontraste, ábrelo y pulsa «Lo encontré».{% endif %}</p>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+      {% for c in coincidencias %}
+      <div class="col">
+        {% include "publicaciones/_tarjeta.html" with p=c %}
+        <div class="small text-body-secondary mt-1 px-1">{{ c.motivos|join:" · " }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="small text-body-secondary mb-0">Por ahora no hay avisos parecidos. Revisaremos cada vez que abras esta página.</p>
+  {% endif %}
+</section>
+{% endif %}
 
 {% if historial %}
 <div class="mt-5">

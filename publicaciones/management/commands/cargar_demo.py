@@ -1,10 +1,12 @@
 """Datos de demostración para desarrollo. No usar en producción."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
+
+from auditoria.models import PeriodoAcademico
 
 from publicaciones.models import Categoria, Publicacion, PuntoCustodia, RegistroEstado
 from usuarios.models import Facultad, Postulante, Usuario
@@ -39,6 +41,8 @@ class Command(BaseCommand):
             PuntoCustodia.objects.get_or_create(nombre=nombre, defaults={"bloque": bloque, "horario": horario})
         for i in range(1, 6):
             Postulante.objects.get_or_create(codigo=f"PRE2026{i:03d}", defaults={"nombres": f"Postulante {i}", "ciclo": "2026-II"})
+        for nombre, inicio, fin in [("2026-I", (2026, 3, 23), (2026, 7, 25)), ("2026-II", (2026, 8, 17), (2026, 12, 19))]:
+            PeriodoAcademico.objects.get_or_create(nombre=nombre, defaults={"inicio": date(*inicio), "fin": date(*fin)})
 
         dominio = settings.OBJPER["DOMINIOS_INSTITUCIONALES"][0]
         ing = Facultad.objects.get(sigla="FI")

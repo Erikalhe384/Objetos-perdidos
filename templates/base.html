@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static ui %}<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -59,8 +59,8 @@
         <a class="h5 mb-0 text-reset text-decoration-none fw-semibold" href="{% url 'publicaciones:modulo' %}">{{ modulo_actual.titulo }}</a>
       </div>
       <ul class="nav nav-underline pestanas-modulo flex-nowrap">
-        {% for o in modulo_opciones %}
-        <li class="nav-item"><a class="nav-link{% if o.clave == modulo_activa %} active{% endif %}" href="{{ o.href }}"><i class="bi {{ o.icono }}"></i> {{ o.corto }}{% if o.insignia and coordinaciones_pendientes %} <span class="badge rounded-pill text-bg-warning">{{ coordinaciones_pendientes }}</span>{% endif %}</a></li>
+        {% for o in modulo_opciones %}{% insignia o.insignia as pendientes %}
+        <li class="nav-item"><a class="nav-link{% if o.clave == modulo_activa %} active{% endif %}" href="{{ o.href }}"><i class="bi {{ o.icono }}"></i> {{ o.corto }}{% if pendientes %} <span class="badge rounded-pill text-bg-warning">{{ pendientes }}</span>{% endif %}</a></li>
         {% endfor %}
       </ul>
     </div>

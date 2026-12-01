@@ -39,13 +39,13 @@ def generar_pin():
 
 # --- Notificaciones ------------------------------------------------------------
 
-def _avisar(destinatarios, asunto, mensaje, coordinacion, pin=None):
+def _avisar(destinatarios, asunto, mensaje, coordinacion, pin=None, enlace=None):
     """Envía el aviso por correo cuando la transacción se confirma.
 
     Un fallo de SMTP no deshace la operación. El PIN solo se incluye en el correo del dueño.
     """
     unicos = {u.pk: u for u in destinatarios if u is not None and u.email}
-    enlace = settings.OBJPER["SITIO_URL"].rstrip("/") + coordinacion.get_absolute_url()
+    enlace = enlace or settings.OBJPER["SITIO_URL"].rstrip("/") + coordinacion.get_absolute_url()
     dueno_id = coordinacion.dueno_id
 
     def enviar():
@@ -243,7 +243,10 @@ def validar_pin(coordinacion, actor, pin):
 
 
 def _aplicar_limite_usuario(usuario):
+    # Tras un bloqueo (vencido o levantado por la administración) se empieza a contar de nuevo.
     desde = timezone.now() - timedelta(hours=24)
+    if usuario.bloqueado_hasta and usuario.bloqueado_hasta > desde:
+        desde = usuario.bloqueado_hasta
     fallidos = IntentoPin.objects.filter(usuario=usuario, correcto=False, fecha__gte=desde).count()
     if fallidos >= _param("PIN_INTENTOS_USUARIO_24H"):
         hasta = timezone.now() + timedelta(hours=24)

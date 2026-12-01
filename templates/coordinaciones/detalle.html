@@ -9,7 +9,7 @@
 </div>
 <p class="text-body-secondary small mb-4">
   <a href="{{ p.get_absolute_url }}">Ver publicación</a> ·
-  {% if es_dueno %}Eres el dueño: tú tienes el PIN.{% elif es_custodio %}Custodia: entregas el objeto en nombre de quien lo encontró.{% elif actua_hallador %}Tú tienes el objeto: tú ingresas el PIN.{% endif %}
+  {% if es_dueno %}Eres el dueño{% if c.en_curso %}: tú tienes el PIN{% endif %}.{% elif es_custodio %}Custodia: entregas el objeto en nombre de quien lo encontró.{% elif actua_hallador %}Tú encontraste el objeto{% if c.en_curso %}: tú ingresas el PIN{% endif %}.{% endif %}
 </p>
 
 <div class="row g-4">
@@ -79,11 +79,63 @@
       <div class="alert alert-success"><i class="bi bi-check-circle"></i> Entrega confirmada el {{ c.cerrada|date:"d/m/Y H:i" }}. ¡Gracias por usar el sistema!</div>
     {% elif c.estado == 'BLOQUEADA' %}
       <div class="alert alert-danger"><i class="bi bi-lock"></i> Se agotaron los intentos de PIN. La administración revisará el caso{% if c.motivo %} ({{ c.motivo }}){% endif %}.</div>
+    {% elif c.estado == 'REVISION' %}
+      <div class="alert alert-info"><i class="bi bi-hourglass-split"></i> La entrega está en revisión con una evidencia. La administración la revisará y te avisaremos por correo.</div>
     {% elif not c.en_curso %}
       <div class="alert alert-secondary">
         Esta coordinación terminó: {{ c.get_estado_display|lower }}{% if c.cerrada %} el {{ c.cerrada|date:"d/m/Y H:i" }}{% endif %}{% if c.finalizada_por %} por {{ c.finalizada_por.get_full_name }}{% endif %}.
         {% if c.motivo %}<br>Motivo: {{ c.motivo }}{% endif %}
       </div>
+    {% endif %}
+
+    {# --- Evidencia excepcional de entrega --- #}
+    {% if evidencia %}
+      <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+        <h2 class="h6 d-flex flex-wrap gap-2 align-items-center"><i class="bi bi-camera"></i> Evidencia de entrega
+          <span class="badge text-bg-{% if evidencia.estado == 'APROBADA' %}primary{% elif evidencia.estado == 'RECHAZADA' %}secondary{% else %}info{% endif %}">{{ evidencia.get_estado_display }}</span></h2>
+        <div class="d-flex gap-3 flex-wrap">
+          {% if evidencia.archivo %}<a href="{% url 'auditoria:archivo' evidencia.pk %}" target="_blank" rel="noopener"><img src="{% url 'auditoria:archivo' evidencia.pk %}" alt="Evidencia subida" class="miniatura-evidencia"></a>{% endif %}
+          <div class="small flex-grow-1" style="min-width: 12rem">
+            <div class="text-body-secondary">{% if evidencia.subida_por_id == user.pk %}La subiste tú{% else %}Subida por {{ evidencia.subida_por.get_full_name }}{% endif %} el {{ evidencia.fecha|date:"d/m H:i" }}</div>
+            <p class="mb-2" style="white-space: pre-line">{{ evidencia.comentario }}</p>
+            {% if evidencia.respuesta %}
+              <div class="{% if evidencia.respuesta == 'OBJETA' %}text-danger{% else %}text-success{% endif %}">
+                <i class="bi {% if evidencia.respuesta == 'OBJETA' %}bi-exclamation-triangle{% else %}bi-check-circle{% endif %}"></i>
+                {{ evidencia.respondida_por.get_full_name }}: {{ evidencia.get_respuesta_display|lower }}{% if evidencia.texto_respuesta %} — «{{ evidencia.texto_respuesta }}»{% endif %}
+              </div>
+            {% elif evidencia.estado == 'PENDIENTE' %}
+              <div class="text-body-secondary">La otra parte puede responder hasta el {{ evidencia.plazo_objecion|date:"d/m H:i" }}.</div>
+            {% endif %}
+            {% if evidencia.nota_decision %}<div class="mt-1">Nota de la administración: {{ evidencia.nota_decision }}</div>{% endif %}
+          </div>
+        </div>
+        {% if responder_evidencia %}
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <form method="post" action="{% url 'auditoria:responder' evidencia.pk %}" data-confirmar="¿Confirmas que la entrega se realizó?" data-detalle="La administración podrá cerrar el caso como entregado." data-boton="Sí, confirmo">{% csrf_token %}
+              <input type="hidden" name="respuesta" value="confirmar">
+              <button class="btn btn-success btn-sm"><i class="bi bi-check-lg"></i> Confirmo la entrega</button>
+            </form>
+            <form method="post" action="{% url 'auditoria:responder' evidencia.pk %}" data-confirmar="¿Objetar la evidencia?" data-motivo="Explica qué no es correcto" data-boton="Objetar">{% csrf_token %}
+              <input type="hidden" name="respuesta" value="objetar">
+              <button class="btn btn-outline-danger btn-sm"><i class="bi bi-flag"></i> Objetar</button>
+            </form>
+          </div>
+        {% endif %}
+      </div></div>
+    {% endif %}
+
+    {% if puede_subir_evidencia %}
+      <details class="mb-4 card border-0 shadow-sm" {% if form_evidencia.errors %}open{% endif %}>
+        <summary class="card-body py-2 small fw-medium"><i class="bi bi-camera"></i> ¿Ya entregaron el objeto pero olvidaron ingresar el PIN?</summary>
+        <div class="card-body pt-0">
+          <p class="small text-body-secondary">Sube una captura del acuerdo o una foto de la entrega. {% if c.estado == 'ACTIVA' %}El PIN dejará de servir y {% endif %}la otra parte tendrá un plazo para confirmarla u objetarla; luego decide la administración.</p>
+          <form method="post" enctype="multipart/form-data" action="{% url 'auditoria:subir' c.pk %}">{% csrf_token %}
+            {% include "includes/campo.html" with campo=form_evidencia.archivo %}
+            {% include "includes/campo.html" with campo=form_evidencia.comentario %}
+            <button class="btn btn-marca btn-sm"><i class="bi bi-upload"></i> Enviar evidencia</button>
+          </form>
+        </div>
+      </details>
     {% endif %}
 
     {% if puede_cancelar %}

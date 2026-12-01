@@ -53,6 +53,7 @@ COLORES_COORDINACION = {
     "CANCELADA": "secondary",
     "VENCIDA": "secondary",
     "BLOQUEADA": "danger",
+    "REVISION": "info",
 }
 
 
@@ -76,3 +77,15 @@ def whatsapp(telefono):
     if (telefono or "").strip().startswith("+") or len(digitos) > 9:
         return digitos
     return settings.OBJPER["PREFIJO_TELEFONO"] + digitos
+
+
+@register.simple_tag(takes_context=True)
+def insignia(context, clave):
+    """Contador de pendientes de una opción del módulo (p. ej. «coordinaciones» → coordinaciones_pendientes)."""
+    return context.get(f"{clave}_pendientes", 0) if clave else 0
+
+
+@register.filter
+def etiqueta_estado(estado):
+    """Nombre legible de un estado de publicación guardado como texto (bitácora)."""
+    return dict(Publicacion.Estado.choices).get(estado, estado)

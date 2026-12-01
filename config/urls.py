@@ -12,6 +12,7 @@ urlpatterns = [
     path("", inicio, name="inicio"),
     path("objetos/", include("publicaciones.urls")),
     path("coordinaciones/", include("coordinaciones.urls")),
+    path("auditoria/", include("auditoria.urls")),
     path("cuenta/", include("usuarios.urls")),
     path("admin/", admin.site.urls),
 ]

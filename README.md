@@ -1,4 +1,4 @@
-# Sistema de Objetos Perdidos — Incrementos 1 y 2
+# Sistema de Objetos Perdidos — Incrementos 1, 2 y 3
 
 Sistema descrito en [docs/arquitectura.md](docs/arquitectura.md) (v2).
 
@@ -25,6 +25,14 @@ Sistema descrito en [docs/arquitectura.md](docs/arquitectura.md) (v2).
 * Máximo 3 solicitudes en curso por usuario, cancelación por cualquiera de las partes y avisos por correo en cada paso.
 * Vencimientos: solicitud sin respuesta a las 48 h, recordatorio a las 24 h y coordinación activa a las 72 h.
 * Administración → Coordinaciones: reactivar (PIN nuevo) o anular las bloqueadas. El PIN nunca aparece en el panel.
+
+**Incremento 3 — Auditoría, evidencias y analítica**
+
+* **Evidencias de entrega:** si entregaron el objeto pero olvidaron el PIN, cualquiera de las partes sube una captura o foto desde la coordinación (mientras está activa o hasta 7 días después de vencida). La publicación pasa a `EN_REVISION` y la otra parte tiene 48 h para confirmar u objetar. El administrador aprueba (`ENTREGADO_VERIFICADO`) cuando la otra parte confirma o termina el plazo, o rechaza en cualquier momento (vuelve a `PUBLICADO`).
+* Las imágenes de evidencia se guardan fuera de `media/` (carpeta `privado/evidencias`, configurable con `EVIDENCIAS_ROOT`) y solo se sirven a las partes y a la administración. Se borran 180 días después de la decisión.
+* **Posibles coincidencias:** en cada publicación propia se sugieren avisos del tipo opuesto con la misma categoría y fechas cercanas (±15 días), ordenados por bloque, facultad y palabras en común.
+* **Auditoría** (pestaña del módulo, solo administradores): evidencias, desbloqueos (reactivar o anular coordinaciones bloqueadas y desbloquear usuarios), bitácora de estados con filtros y estadísticas con Chart.js por facultad, categoría y periodo académico.
+* Los periodos académicos se registran en *Administración → Periodos académicos*.
 
 ### Custodios
 
@@ -59,7 +67,7 @@ Para producción crea el administrador con `manage.py createsuperuser`.
 
 ## Tareas programadas
 
-`manage.py procesar_vencimientos` vence solicitudes (48 h) y coordinaciones (72 h), envía los recordatorios (24 h) y pasa a `SIN_RECLAMAR` las publicaciones con más de 30 días. Prográmalo cada 15 minutos (Programador de tareas de Windows o cron) y define `SITIO_URL` en `.env` para que los enlaces de los correos apunten al sitio real.
+`manage.py procesar_vencimientos` vence solicitudes (48 h) y coordinaciones (72 h), envía los recordatorios (24 h), pasa a `SIN_RECLAMAR` las publicaciones con más de 30 días y borra los archivos de evidencias decididas hace más de 180 días. Prográmalo cada 15 minutos (Programador de tareas de Windows o cron) y define `SITIO_URL` en `.env` para que los enlaces de los correos apunten al sitio real.
 
 ## Otros comandos
 
@@ -79,10 +87,12 @@ Instala `psycopg[binary]`, define `DB_ENGINE=postgresql` y las variables `DB_*` 
 | `config/` | Configuración (lee `.env`), URLs raíz |
 | `usuarios/` | Usuario personalizado (login por correo), facultades, postulantes, registro y verificación |
 | `publicaciones/` | Categorías, puntos de custodia, publicaciones, bitácora de estados, procesamiento de imágenes |
+| `auditoria/` | Evidencias con plazo de objeción, desbloqueos, bitácora, periodos académicos y estadísticas |
 | `portal/` | Pantalla «Mis Módulos», catálogo de módulos y barra de navegación del módulo |
 | `coordinaciones/` | Solicitudes, PIN, intentos, vencimientos y avisos (`servicios.py` concentra las reglas) |
 | `templates/`, `static/` | Bootstrap 5, Bootstrap Icons, SweetAlert2 |
 
-## Pendiente (Incremento 3)
+## Pendiente
 
-Evidencias con plazo de objeción, panel de desbloqueo propio, posibles coincidencias entre perdidos y encontrados, y dashboard con Chart.js. También queda pendiente un límite de frecuencia genérico por usuario (los límites de negocio ya están activos).
+* Límite de frecuencia genérico por usuario (los límites de negocio de PIN y solicitudes ya están activos).
+* Anonimizar las publicaciones cerradas al terminar cada periodo académico (sección 7 de la arquitectura).
