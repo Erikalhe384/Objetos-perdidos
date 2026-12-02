@@ -38,6 +38,7 @@ class RegistroForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["facultad"].queryset = Facultad.objects.filter(activa=True)
+        self.fields["facultad"].empty_label = "Elige tu facultad"
         self.fields["facultad"].required = False
         dominios = ", ".join("@" + d for d in settings.OBJPER["DOMINIOS_INSTITUCIONALES"])
         self.fields["email"].help_text = (
@@ -144,6 +145,7 @@ class PerfilForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["facultad"].empty_label = "Elige tu facultad"
         self.fields["facultad"].queryset = Facultad.objects.filter(activa=True)
         self.fields["facultad"].required = self.instance.tipo == Usuario.Tipo.REGULAR
 

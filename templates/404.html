@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Página no encontrada{% endblock %}
+{% block contenido %}
+<section class="pagina-error">
+  <span class="icono-categoria icono-categoria-lg" aria-hidden="true"><i class="bi bi-signpost-split"></i></span>
+  <h1 class="h3 mt-3">Esta página no existe</h1>
+  <p class="text-body-secondary">El enlace puede estar mal escrito o la publicación ya no está disponible. A veces un aviso se cierra cuando el objeto vuelve a su dueño.</p>
+  <div class="d-flex flex-wrap gap-2 justify-content-center">
+    {% if user.is_authenticated %}
+      <a class="btn btn-marca" href="{% url 'publicaciones:tablero' %}">Ir al tablero</a>
+      <a class="btn btn-outline-secondary" href="{% url 'inicio' %}">Mis módulos</a>
+    {% else %}
+      <a class="btn btn-marca" href="{% url 'inicio' %}">Ir al inicio</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

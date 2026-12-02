@@ -1,16 +1,16 @@
 <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#222">
-  <h2 style="color:#1f4e79">{{ asunto }}</h2>
+  <h2 style="color:#1c3557">{{ asunto }}</h2>
   <p>Hola {{ usuario.nombre_corto }}:</p>
   <p>{{ mensaje }}</p>
   {% if pin %}
-  <div style="text-align:center;margin:24px 0;padding:16px;border:2px dashed #1f4e79;border-radius:8px">
+  <div style="text-align:center;margin:24px 0;padding:16px;border:2px dashed #1c3557;border-radius:8px">
     <div style="font-size:13px;color:#555">Tu PIN de entrega</div>
-    <div style="font-size:36px;letter-spacing:10px;font-weight:bold;color:#1f4e79">{{ pin }}</div>
+    <div style="font-size:36px;letter-spacing:10px;font-weight:bold;color:#1c3557">{{ pin }}</div>
     <div style="font-size:12px;color:#666">Díctalo solo cuando tengas el objeto en tus manos y compruebes que es tuyo.</div>
   </div>
   {% endif %}
   <p style="text-align:center;margin:28px 0">
-    <a href="{{ enlace }}" style="background:#1f4e79;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none">Ver la coordinación</a>
+    <a href="{{ enlace }}" style="background:#1c3557;color:#fff;padding:12px 22px;border-radius:6px;text-decoration:none">Ver la coordinación</a>
   </p>
   <p style="font-size:12px;color:#666">Objetos Perdidos · {{ institucion }}</p>
 </div>

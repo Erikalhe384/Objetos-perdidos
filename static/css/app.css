@@ -181,6 +181,7 @@ h2, h3, h5, h6, .h5, .h6 { font-weight: 700; }
 .alert-warning { --bs-alert-bg: var(--espera-fondo); --bs-alert-color: var(--espera-texto); --bs-alert-border-color: #ecd08f; }
 .alert-success { --bs-alert-bg: var(--logrado-fondo); --bs-alert-color: var(--logrado-texto); --bs-alert-border-color: #b9dcc5; }
 .alert-danger { --bs-alert-bg: var(--alerta-fondo); --bs-alert-color: var(--alerta-texto); --bs-alert-border-color: #f1bcbc; }
+.alert-light { --bs-alert-bg: var(--papel); --bs-alert-color: var(--tinta); --bs-alert-border-color: var(--linea); }
 .alert-secondary { --bs-alert-bg: var(--inactivo-fondo); --bs-alert-color: var(--inactivo-texto); --bs-alert-border-color: var(--linea); }
 
 /* ---- Barra superior y módulo ---- */
@@ -310,8 +311,11 @@ h2, h3, h5, h6, .h5, .h6 { font-weight: 700; }
 .card { --bs-card-border-color: var(--linea); }
 .shadow-sm { box-shadow: 0 1px 2px rgba(24,33,47,.06), 0 2px 6px rgba(24,33,47,.04) !important; }
 
-.miniatura-evidencia { width: 9rem; height: 9rem; object-fit: cover; border-radius: .5rem; border: 1px solid var(--linea); }
+.miniatura-evidencia { width: 9rem; height: 9rem; object-fit: contain; background: var(--papel); border-radius: .5rem; border: 1px solid var(--linea); }
 .evidencia-grande { max-width: 100%; max-height: 520px; border-radius: .5rem; border: 1px solid var(--linea); background: var(--superficie); }
 
 .grafico { position: relative; height: 260px; }
 .grafico-alto { height: 280px; }
+
+.pagina-error { max-width: 34rem; margin: 3rem auto; text-align: center; }
+.pagina-error .icono-categoria { margin-inline: auto; background: var(--marca-suave); }

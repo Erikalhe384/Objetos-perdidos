@@ -56,3 +56,11 @@ class PortalTests(TestCase):
         r = self.client.get(reverse("publicaciones:custodia"))
         self.assertContains(r, "Vigilancia central")
         self.assertNotContains(r, "Punto cerrado")
+
+    def test_paginas_de_error_propias(self):
+        r = self.client.get("/no-existe/")
+        self.assertEqual(r.status_code, 404)
+        self.assertContains(r, "Esta página no existe", status_code=404)
+        self.client.force_login(self.usuario)
+        r = self.client.get(reverse("auditoria:evidencias"))
+        self.assertContains(r, "No tienes permiso para ver esto", status_code=403)

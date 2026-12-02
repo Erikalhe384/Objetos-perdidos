@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Sin permiso{% endblock %}
+{% block contenido %}
+<section class="pagina-error">
+  <span class="icono-categoria icono-categoria-lg" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+  <h1 class="h3 mt-3">No tienes permiso para ver esto</h1>
+  <p class="text-body-secondary">Por privacidad, cada coordinación, PIN y evidencia solo la ven quienes participan en la entrega y la administración.</p>
+  <div class="d-flex flex-wrap gap-2 justify-content-center">
+    <a class="btn btn-marca" href="{% url 'inicio' %}">Volver a Mis módulos</a>
+  </div>
+</section>
+{% endblock %}
