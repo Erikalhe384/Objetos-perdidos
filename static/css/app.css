@@ -217,11 +217,15 @@ h2, h3, h5, h6, .h5, .h6 { font-weight: 700; }
 .tarjeta-objeto .foto, .foto-detalle {
   aspect-ratio: 4 / 3; object-fit: cover; width: 100%; background: var(--papel);
 }
-.foto-vacia {
-  aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center;
-  background: var(--papel); color: var(--linea-fuerte); font-size: 3rem;
-}
 .foto-detalle { border-radius: .75rem; max-height: 480px; object-fit: contain; }
+/* Sin foto: un recuadro pequeño con el ícono de la categoría, no un rectángulo vacío */
+.icono-categoria {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: 0 0 auto;
+  border-radius: .6rem; background: var(--papel); color: var(--marca); font-size: 1.35rem;
+}
+.icono-categoria-lg { width: 3.5rem; height: 3.5rem; font-size: 1.75rem; border-radius: .75rem; }
+.detalle-sin-foto { max-width: 46rem; }
+.detalle-sin-foto .icono-categoria { background: var(--marca-suave); }
 .etiqueta-tipo { position: absolute; top: .6rem; left: .6rem; }
 
 .rasgo-oculto { border: 1px solid #ecd08f; background: var(--etiqueta-suave); border-radius: .5rem; }
