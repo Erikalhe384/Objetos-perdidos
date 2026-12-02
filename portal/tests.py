@@ -35,9 +35,11 @@ class PortalTests(TestCase):
         self.assertEqual(self.client.get(reverse("publicaciones:modulo")).status_code, 302)
         self.client.force_login(self.usuario)
         r = self.client.get(reverse("publicaciones:modulo"))
-        for texto in ("Tablero de objetos", "Perdí algo", "Encontré algo",
-                      "Mis publicaciones", "Coordinaciones de entrega", "Puntos de custodia"):
+        # Las acciones principales y lo pendiente; las demás opciones quedan en las pestañas.
+        for texto in ("Perdí algo", "Encontré algo", "Requiere tu atención", "Tus publicaciones",
+                      "Mis publicaciones", "Coordinaciones", "Puntos de custodia"):
             self.assertContains(r, texto)
+        self.assertContains(r, '<h1 class="h5 mb-0">Objetos perdidos</h1>', html=True)
         self.assertNotContains(r, "Evidencias de entrega")
 
     def test_pestana_activa_en_vistas_del_modulo(self):

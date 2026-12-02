@@ -251,6 +251,36 @@ h2, h3, h5, h6, .h5, .h6 { font-weight: 700; }
 .modulo-titulo { font-weight: 600; color: var(--tinta); line-height: 1.25; }
 .modulo-desc { font-size: .8rem; color: var(--tenue); margin-top: .2rem; }
 
+/* Inicio del módulo: las dos acciones principales */
+.accion-principal {
+  display: flex; align-items: center; gap: 1rem; height: 100%; padding: 1.25rem 1.4rem;
+  border-radius: .75rem; color: #fff; text-decoration: none;
+  transition: background-color .15s ease, transform .15s cubic-bezier(.2,.7,.2,1);
+}
+.accion-principal:hover, .accion-principal:focus-visible { color: #fff; transform: translateY(-1px); }
+.accion-perdido { background: var(--perdido); }
+.accion-perdido:hover { background: var(--perdido-oscuro); }
+.accion-encontrado { background: var(--encontrado); }
+.accion-encontrado:hover { background: var(--encontrado-oscuro); }
+.accion-principal:focus-visible { outline: 3px solid var(--etiqueta); outline-offset: 2px; }
+.accion-icono { font-size: 1.6rem; line-height: 1; display: grid; place-items: center;
+  width: 3rem; height: 3rem; flex: 0 0 auto; border-radius: 50%; background: rgba(255,255,255,.16); }
+.accion-texto { display: flex; flex-direction: column; gap: .2rem; flex: 1 1 auto; min-width: 0; }
+.accion-titulo { font-family: var(--fuente-titulo); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.015em; line-height: 1.15; }
+.accion-desc { font-size: .875rem; line-height: 1.4; }
+.accion-flecha { font-size: 1.25rem; transition: transform .15s ease; }
+.accion-principal:hover .accion-flecha { transform: translateX(3px); }
+
+.buscador-campo { position: relative; }
+.buscador-campo .bi { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--tenue); pointer-events: none; }
+.buscador-campo .form-control { padding-left: 2.75rem; border-color: var(--linea-fuerte); font-size: 1rem; }
+
+.vacio {
+  display: flex; gap: .75rem; align-items: flex-start; padding: 1rem 1.1rem;
+  border: 1px dashed var(--linea-fuerte); border-radius: .5rem; color: var(--tenue); font-size: .9rem;
+}
+.vacio .bi { font-size: 1.25rem; color: var(--marca); line-height: 1.2; }
+
 .cifra { background: var(--superficie); border: 1px solid var(--linea); border-radius: .5rem; padding: .75rem 1rem; font-size: .8rem; color: var(--tenue); height: 100%; }
 .cifra span { display: block; font-family: var(--fuente-titulo); font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
 .cifra span:not([class]) { color: var(--tinta); }

@@ -7,7 +7,8 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
-from portal.modulos import GESTION_OBJETOS, OPCIONES_OBJETOS, armar
+from coordinaciones.models import Coordinacion
+from portal.modulos import GESTION_OBJETOS, armar
 
 from .coincidencias import posibles_coincidencias
 from .forms import FiltroForm, PublicacionForm
@@ -16,15 +17,25 @@ from .models import Publicacion, PuntoCustodia, RegistroEstado
 
 @login_required
 def modulo(request):
-    """Pantalla de entrada del módulo Objetos perdidos: sus opciones como tarjetas."""
+    """Entrada del módulo: lo que requiere atención, tus publicaciones y las dos acciones principales.
+
+    Las opciones del módulo ya están en las pestañas; aquí no se repiten.
+    """
+    usuario = request.user
     visibles = Publicacion.objects.filter(estado__in=Publicacion.ESTADOS_VISIBLES)
+    activas = (usuario.publicaciones.exclude(estado__in=Publicacion.ESTADOS_FINALES)
+               .select_related("categoria").order_by("-creado"))
+    gestion = armar(GESTION_OBJETOS, usuario) if usuario.es_admin else []
     return render(request, "publicaciones/modulo.html", {
-        # La opción Auditoría queda solo como pestaña: sus secciones aparecen en el bloque de Gestión.
-        "opciones": [o for o in armar(OPCIONES_OBJETOS, request.user) if not o.get("admin")],
-        "gestion": armar(GESTION_OBJETOS, request.user) if request.user.es_admin else [],
+        "por_atender": (Coordinacion.objects.por_atender(usuario)
+                        .select_related("publicacion", "solicitante").order_by("-solicitada")[:6]),
+        "activas": activas[:5],
+        "total_activas": activas.count(),
         "total_perdidos": visibles.filter(tipo=Publicacion.Tipo.PERDIDO).count(),
         "total_encontrados": visibles.filter(tipo=Publicacion.Tipo.ENCONTRADO).count(),
-        "mis_activas": request.user.publicaciones.exclude(estado__in=Publicacion.ESTADOS_FINALES).count(),
+        # Gestión: las secciones propias primero; los catálogos abren el admin de Django.
+        "gestion_propia": [g for g in gestion if g["url"].startswith("auditoria:")],
+        "gestion_catalogos": [g for g in gestion if g["url"].startswith("admin:")],
     })
 
 

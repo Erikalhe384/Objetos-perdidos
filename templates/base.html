@@ -55,8 +55,9 @@
         </ol>
       </nav>
       <div class="d-flex align-items-center gap-2 mb-1">
-        <i class="bi {{ modulo_actual.icono }} fs-4 text-acento"></i>
-        <a class="h5 mb-0 text-reset text-decoration-none fw-semibold" href="{% url 'publicaciones:modulo' %}">{{ modulo_actual.titulo }}</a>
+        <i class="bi {{ modulo_actual.icono }} fs-4 text-marca" aria-hidden="true"></i>
+        {% if modulo_activa %}<a class="h5 mb-0 text-reset text-decoration-none" href="{% url 'publicaciones:modulo' %}">{{ modulo_actual.titulo }}</a>
+        {% else %}<h1 class="h5 mb-0">{{ modulo_actual.titulo }}</h1>{% endif %}
       </div>
       <ul class="nav nav-underline pestanas-modulo flex-nowrap">
         {% for o in modulo_opciones %}{% insignia o.insignia as pendientes %}

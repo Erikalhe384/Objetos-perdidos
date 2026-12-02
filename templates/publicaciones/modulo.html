@@ -1,22 +1,113 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load ui %}
 {% block titulo %}Objetos perdidos{% endblock %}
 {% block contenido %}
-<div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="cifra"><span class="text-perdido">{{ total_perdidos }}</span>perdidos en el campus</div></div>
-  <div class="col-6 col-md-3"><div class="cifra"><span class="text-encontrado">{{ total_encontrados }}</span>encontrados esperando dueño</div></div>
-  <div class="col-6 col-md-3"><div class="cifra"><span class="text-marca">{{ mis_activas }}</span>publicaciones tuyas activas</div></div>
-  <div class="col-6 col-md-3"><div class="cifra"><span class="text-acento">{{ coordinaciones_pendientes|default:0 }}</span>coordinaciones por atender</div></div>
+{% accion 'perdido' as perdi %}{% accion 'encontrado' as encontre %}
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <a class="accion-principal accion-perdido" href="{{ perdi.href }}">
+      <i class="bi {{ perdi.icono }} accion-icono" aria-hidden="true"></i>
+      <span class="accion-texto">
+        <span class="accion-titulo">{{ perdi.titulo }}</span>
+        <span class="accion-desc">Publica qué perdiste, dónde y cuándo. Tus datos de contacto no se muestran.</span>
+      </span>
+      <i class="bi bi-arrow-right accion-flecha" aria-hidden="true"></i>
+    </a>
+  </div>
+  <div class="col-md-6">
+    <a class="accion-principal accion-encontrado" href="{{ encontre.href }}">
+      <i class="bi {{ encontre.icono }} accion-icono" aria-hidden="true"></i>
+      <span class="accion-texto">
+        <span class="accion-titulo">{{ encontre.titulo }}</span>
+        <span class="accion-desc">Publícalo y guarda un rasgo verificador para comprobar quién es el dueño.</span>
+      </span>
+      <i class="bi bi-arrow-right accion-flecha" aria-hidden="true"></i>
+    </a>
+  </div>
 </div>
 
-<h2 class="titulo-seccion"><i class="bi bi-stack"></i> Opciones del módulo</h2>
-<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3 mb-4">
-  {% for m in opciones %}{% include "includes/modulo.html" %}{% endfor %}
+<form action="{% url 'publicaciones:tablero' %}" method="get" role="search" class="buscador mb-5">
+  <label class="visually-hidden" for="buscar-tablero">Buscar en el tablero</label>
+  <div class="buscador-campo">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input id="buscar-tablero" name="q" type="search" class="form-control form-control-lg" placeholder="Mochila, USB, casaca…">
+  </div>
+  <p class="small text-body-secondary mt-2 mb-0">
+    En el tablero hay
+    <a href="{% url 'publicaciones:tablero' %}?tipo=PERDIDO">{{ total_perdidos }} objeto{{ total_perdidos|pluralize }} perdido{{ total_perdidos|pluralize }}</a>
+    y <a href="{% url 'publicaciones:tablero' %}?tipo=ENCONTRADO">{{ total_encontrados }} encontrado{{ total_encontrados|pluralize }}</a> esperando a su dueño.
+  </p>
+</form>
+
+<div class="row g-4">
+  <section class="col-lg-7" aria-labelledby="titulo-atencion">
+    <h2 class="titulo-seccion" id="titulo-atencion">Requiere tu atención</h2>
+    {% if por_atender or evidencias_pendientes or bloqueos_pendientes %}
+      <div class="list-group shadow-sm">
+        {% for c in por_atender %}{% include "coordinaciones/_fila.html" %}{% endfor %}
+        {% if evidencias_pendientes %}
+        <a href="{% url 'auditoria:evidencias' %}" class="list-group-item list-group-item-action d-flex gap-2 align-items-center">
+          <div class="flex-grow-1">
+            <div class="fw-medium">Evidencias de entrega por decidir</div>
+            <div class="small text-body-secondary">Entregas sin PIN que esperan la revisión de la administración.</div>
+          </div>
+          <span class="contador">{{ evidencias_pendientes }}</span>
+        </a>
+        {% endif %}
+        {% if bloqueos_pendientes %}
+        <a href="{% url 'auditoria:desbloqueos' %}" class="list-group-item list-group-item-action d-flex gap-2 align-items-center">
+          <div class="flex-grow-1">
+            <div class="fw-medium">Coordinaciones bloqueadas</div>
+            <div class="small text-body-secondary">Se agotaron los intentos de PIN: reactívalas o anúlalas.</div>
+          </div>
+          <span class="contador">{{ bloqueos_pendientes }}</span>
+        </a>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="vacio">
+        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+        <p class="mb-0">Nada pendiente. Cuando alguien responda a tus avisos o tengas una entrega en curso, aparecerá aquí.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="col-lg-5" aria-labelledby="titulo-mias">
+    <div class="d-flex justify-content-between align-items-baseline gap-2">
+      <h2 class="titulo-seccion" id="titulo-mias">Tus publicaciones</h2>
+      {% if total_activas %}<a class="small" href="{% url 'publicaciones:mias' %}">Ver todas ({{ total_activas }})</a>{% endif %}
+    </div>
+    {% if activas %}
+      <div class="list-group shadow-sm">
+        {% for p in activas %}
+        <a href="{{ p.get_absolute_url }}" class="list-group-item list-group-item-action">
+          <div class="d-flex gap-2 align-items-center">
+            <span class="fw-medium flex-grow-1 text-truncate">{{ p.titulo }}</span>
+            {{ p|chip_estado }}
+          </div>
+          <div class="small text-body-secondary">{{ p.get_tipo_display }} · {{ p.categoria }} · {{ p.creado|hace }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="vacio">
+        <i class="bi bi-card-checklist" aria-hidden="true"></i>
+        <p class="mb-0">No tienes avisos activos. Lo que publiques aparecerá aquí con su estado.</p>
+      </div>
+    {% endif %}
+  </section>
 </div>
 
-{% if gestion %}
-<h2 class="titulo-seccion"><i class="bi bi-person-gear"></i> Gestión (administradores)</h2>
-<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
-  {% for m in gestion %}{% include "includes/modulo.html" %}{% endfor %}
-</div>
+{% if gestion_propia %}
+<section class="mt-5" aria-labelledby="titulo-gestion">
+  <h2 class="titulo-seccion" id="titulo-gestion">Gestión</h2>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+    {% for m in gestion_propia %}{% include "includes/modulo.html" %}{% endfor %}
+  </div>
+  <p class="small text-body-secondary mt-3 mb-0">
+    Catálogos en el administrador del sistema:
+    {% for m in gestion_catalogos %}<a class="text-nowrap" href="{{ m.href }}">{{ m.titulo }} <i class="bi bi-box-arrow-up-right small" aria-label="(abre el administrador)"></i></a>{% if not forloop.last %} · {% endif %}{% endfor %}
+  </p>
+</section>
 {% endif %}
 {% endblock %}
