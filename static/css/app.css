@@ -197,7 +197,22 @@ h2, h3, h5, h6, .h5, .h6 { font-weight: 700; }
 
 .barra-modulo { background: var(--superficie); border-color: var(--linea) !important; }
 .barra-modulo .breadcrumb { --bs-breadcrumb-divider-color: var(--tenue); --bs-breadcrumb-item-active-color: var(--tenue); }
-.pestanas-modulo { overflow-x: auto; scrollbar-width: thin; --bs-nav-underline-link-active-color: var(--marca); }
+.pestanas-modulo {
+  overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  --bs-nav-underline-link-active-color: var(--marca); --borde-pestanas: 2.5rem;
+}
+.pestanas-modulo::-webkit-scrollbar { display: none; }
+.pestanas-modulo .nav-item { scroll-snap-align: start; }
+/* Degradado en el borde por donde quedan más pestañas (clases puestas por app.js) */
+.pestanas-modulo.hay-der { mask-image: linear-gradient(to right, #000 calc(100% - var(--borde-pestanas)), transparent); }
+.pestanas-modulo.hay-izq { mask-image: linear-gradient(to left, #000 calc(100% - var(--borde-pestanas)), transparent); }
+.pestanas-modulo.hay-izq.hay-der { mask-image: linear-gradient(to right, transparent, #000 var(--borde-pestanas), #000 calc(100% - var(--borde-pestanas)), transparent); }
+.btn-icono { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-width: 2.5rem; min-height: 2.5rem; }
+@media (pointer: coarse) {
+  .pestanas-modulo .nav-link { min-height: 44px; display: flex; align-items: center; gap: .3rem; }
+  .btn-icono { min-width: 44px; min-height: 44px; }
+  .barra-sga .dropdown-toggle { min-height: 44px; }
+}
 .pestanas-modulo .nav-link { white-space: nowrap; color: var(--tenue); font-size: .9rem; font-weight: 500; }
 .pestanas-modulo .nav-link:hover { color: var(--tinta); }
 .pestanas-modulo .nav-link.active { color: var(--marca); font-weight: 700; border-bottom-width: 3px; }
@@ -278,6 +293,8 @@ h2, h3, h5, h6, .h5, .h6 { font-weight: 700; }
 .buscador-campo { position: relative; }
 .buscador-campo .bi { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--tenue); pointer-events: none; }
 .buscador-campo .form-control { padding-left: 2.75rem; border-color: var(--linea-fuerte); font-size: 1rem; }
+
+@media (min-width: 768px) { .filtros-avanzados.collapse:not(.show) { display: block; } }
 
 .vacio {
   display: flex; gap: .75rem; align-items: flex-start; padding: 1rem 1.1rem;

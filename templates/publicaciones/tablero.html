@@ -16,15 +16,25 @@
         <label class="form-label small mb-1" for="{{ filtro.q.id_for_label }}">{{ filtro.q.label }}</label>
         {{ filtro.q|bs }}
       </div>
-      {% for campo in filtro %}{% if campo.name != 'q' %}
-      <div class="col-6 col-md-4 col-xl-2">
-        <label class="form-label small mb-1" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-        {{ campo|bs }}
+      <div class="col-12 d-md-none">
+        <button class="btn btn-outline-secondary w-100 btn-icono" type="button" data-bs-toggle="collapse" data-bs-target="#filtros-avanzados"
+                aria-expanded="false" aria-controls="filtros-avanzados">
+          <i class="bi bi-sliders" aria-hidden="true"></i> Filtros{% if filtro.avanzados %} ({{ filtro.avanzados }}){% endif %}
+        </button>
       </div>
-      {% endif %}{% endfor %}
+      <div class="col-12 collapse filtros-avanzados" id="filtros-avanzados">
+        <div class="row g-2">
+          {% for campo in filtro %}{% if campo.name != 'q' %}
+          <div class="col-6 col-md-4 col-xl-2">
+            <label class="form-label small mb-1" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {{ campo|bs }}
+          </div>
+          {% endif %}{% endfor %}
+        </div>
+      </div>
       <div class="col-12 col-md-4 col-xl-auto d-flex gap-2">
-        <button class="btn btn-marca"><i class="bi bi-funnel"></i> Filtrar</button>
-        {% if filtro.activos %}<a class="btn btn-outline-secondary" href="{% url 'publicaciones:tablero' %}">Limpiar</a>{% endif %}
+        <button class="btn btn-marca btn-icono flex-grow-1 flex-md-grow-0"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+        {% if filtro.activos %}<a class="btn btn-outline-secondary btn-icono" href="{% url 'publicaciones:tablero' %}">Limpiar</a>{% endif %}
       </div>
     </div>
   </div>

@@ -1,6 +1,6 @@
 // Interacciones comunes: confirmaciones con SweetAlert2 y transiciones de estado vía Fetch.
 
-const COLOR_MARCA = "#1f4e79";
+const COLOR_MARCA = "#1c3557";
 
 function obtenerCsrf() {
   const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
@@ -96,9 +96,19 @@ document.addEventListener("input", (ev) => {
   if (ev.target.matches(".input-pin")) ev.target.value = ev.target.value.replace(/\D/g, "").slice(0, 4);
 });
 
-// Barra del módulo en pantallas angostas: mostrar la pestaña activa.
+// Barra del módulo en pantallas angostas: centrar la pestaña activa y marcar con un
+// degradado el borde por donde quedan más pestañas.
 (() => {
   const barra = document.querySelector(".pestanas-modulo");
-  const activa = barra?.querySelector(".active");
+  if (!barra) return;
+  const activa = barra.querySelector(".active");
   if (activa) barra.scrollLeft = activa.parentElement.offsetLeft - (barra.clientWidth - activa.offsetWidth) / 2;
+  const bordes = () => {
+    const resto = barra.scrollWidth - barra.clientWidth - barra.scrollLeft;
+    barra.classList.toggle("hay-izq", barra.scrollLeft > 4);
+    barra.classList.toggle("hay-der", resto > 4);
+  };
+  barra.addEventListener("scroll", bordes, { passive: true });
+  window.addEventListener("resize", bordes);
+  bordes();
 })();

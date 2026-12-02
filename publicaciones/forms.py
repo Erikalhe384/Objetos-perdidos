@@ -125,3 +125,10 @@ class FiltroForm(forms.Form):
     @property
     def activos(self):
         return self.is_valid() and any(self.cleaned_data.values())
+
+    @property
+    def avanzados(self):
+        """Cuántos filtros además de la búsqueda están en uso (para «Filtros (n)» en el celular)."""
+        if not self.is_valid():
+            return 0
+        return sum(1 for nombre, valor in self.cleaned_data.items() if nombre != "q" and valor)
