@@ -53,7 +53,7 @@ Abre http://127.0.0.1:8000. Sin SMTP configurado, los correos de verificación s
 
 ### Cuentas de demostración
 
-`cargar_demo` (solo con `DEBUG=True`) crea estas cuentas con la contraseña `Campus.Demo.2026`:
+`cargar_demo` (solo con `DEBUG=True`) crea estas cuentas. Su contraseña es la que pongas en `CLAVE_DEMO` dentro de tu `.env`, que no se sube al repositorio:
 
 | Correo | Rol |
 | :--- | :--- |

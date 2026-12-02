@@ -1,5 +1,6 @@
 """Datos de demostración para desarrollo. No usar en producción."""
 
+import os
 from datetime import date, timedelta
 
 from django.conf import settings
@@ -10,9 +11,6 @@ from auditoria.models import PeriodoAcademico
 
 from publicaciones.models import Categoria, Publicacion, PuntoCustodia, RegistroEstado
 from usuarios.models import Facultad, Postulante, Usuario
-
-# Contraseña de todas las cuentas de demostración (documentada en el README).
-CLAVE_DEMO = "Campus.Demo.2026"
 
 FACULTADES = [
     ("Facultad de Ingeniería", "FI"),
@@ -34,6 +32,10 @@ class Command(BaseCommand):
     def handle(self, *args, **opciones):
         if not settings.DEBUG:
             raise CommandError("Solo disponible con DEBUG=True.")
+        # La contraseña de las cuentas de demostración vive en tu .env, no en el repositorio.
+        clave_demo = os.environ.get("CLAVE_DEMO")
+        if not clave_demo:
+            raise CommandError("Define CLAVE_DEMO en tu archivo .env con la contraseña que quieras para las cuentas de demostración.")
 
         for nombre, sigla in FACULTADES:
             Facultad.objects.get_or_create(nombre=nombre, defaults={"sigla": sigla})
@@ -54,7 +56,7 @@ class Command(BaseCommand):
                 "email_verificado": True, "acepto_consentimiento": timezone.now(), **extra,
             })
             if creado:
-                u.set_password(CLAVE_DEMO)
+                u.set_password(clave_demo)
                 u.save()
             return u
 
@@ -91,6 +93,6 @@ class Command(BaseCommand):
                 RegistroEstado.objects.create(publicacion=p, nuevo=p.estado, actor=autor, nota="Publicación creada")
 
         self.stdout.write(self.style.SUCCESS(
-            f"Demo lista. Cuentas: {admin.email}, {ana.email}, {luis.email} (contraseña en el README). "
+            f"Demo lista. Cuentas: {admin.email}, {ana.email}, {luis.email} (contraseña: CLAVE_DEMO de tu .env). "
             "Códigos de postulante libres: PRE2026001…PRE2026005."
         ))
