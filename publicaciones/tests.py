@@ -234,3 +234,17 @@ class PublicacionTests(TestCase):
         self.crear(titulo="Secreto")
         r = self.client.get(reverse("inicio"))
         self.assertNotContains(r, "Secreto")
+
+    def test_foto_borrada_se_muestra_como_sin_foto(self):
+        p = self.crear(imagen="publicaciones/no-existe.jpg")
+        self.assertIsNone(p.foto)
+        self.client.force_login(self.luis)
+        r = self.client.get(p.get_absolute_url())
+        self.assertNotContains(r, "no-existe.jpg")
+        self.assertContains(r, "icono-categoria")
+
+    def test_tablero_vacio_ofrece_publicar(self):
+        self.client.force_login(self.luis)
+        r = self.client.get(reverse("publicaciones:tablero"))
+        self.assertContains(r, "Aún no hay publicaciones")
+        self.assertContains(r, "btn-perdido")

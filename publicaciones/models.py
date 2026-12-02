@@ -2,6 +2,7 @@ import uuid
 from datetime import timedelta
 
 from django.conf import settings
+from django.core.validators import RegexValidator
 from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -9,7 +10,10 @@ from django.utils import timezone
 
 class Categoria(models.Model):
     nombre = models.CharField(max_length=60, unique=True)
-    icono = models.CharField(max_length=40, default="bi-box", help_text="Clase de Bootstrap Icons, p. ej. bi-phone")
+    icono = models.CharField(
+        max_length=40, default="bi-box", help_text="Clase de Bootstrap Icons, p. ej. bi-phone",
+        validators=[RegexValidator(r"^bi-[a-z0-9]+(-[a-z0-9]+)*$", "Usa una clase de Bootstrap Icons, p. ej. bi-phone.")],
+    )
     es_documento = models.BooleanField(
         default=False, help_text="Muestra el aviso de no publicar fotos legibles de documentos."
     )
@@ -101,6 +105,15 @@ class Publicacion(models.Model):
 
     def get_absolute_url(self):
         return reverse("publicaciones:detalle", args=[self.pk])
+
+    @property
+    def foto(self):
+        """La imagen solo si el archivo existe; si se borró del disco, el aviso se muestra como sin foto."""
+        if not self.imagen:
+            return None
+        if not hasattr(self, "_foto"):
+            self._foto = self.imagen if self.imagen.storage.exists(self.imagen.name) else None
+        return self._foto
 
     @staticmethod
     def calcular_expiracion(desde=None):

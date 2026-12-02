@@ -1,19 +1,20 @@
 {% load ui %}
-<article class="card h-100 border-0 shadow-sm tarjeta-objeto position-relative{% if not p.imagen %} tarjeta-sin-foto{% endif %}">
-  {% if p.imagen %}
-    <img src="{{ p.imagen.url }}" class="card-img-top foto" alt="{{ p.titulo }}" loading="lazy">
+<article class="card h-100 border-0 shadow-sm tarjeta-objeto position-relative{% if not p.foto %} tarjeta-sin-foto{% endif %}">
+  {% if p.foto %}
+    <img src="{{ p.foto.url }}" class="card-img-top foto" alt="{{ p.titulo }}" loading="lazy">
     <span class="etiqueta-tipo">{{ p|tipo }}</span>
   {% endif %}
   <div class="card-body d-flex flex-column">
-    {% if not p.imagen %}
+    {% if not p.foto %}
       <div class="d-flex justify-content-between align-items-start mb-3">
         <span class="icono-categoria" aria-hidden="true"><i class="bi {{ p.categoria.icono }}"></i></span>
         {{ p|tipo }}
       </div>
     {% endif %}
     <h3 class="h6 card-title mb-1"><a href="{{ p.get_absolute_url }}" class="stretched-link text-decoration-none text-body">{{ p.titulo }}</a></h3>
-    <div class="small text-body-secondary mb-2">{% if p.imagen %}<i class="bi {{ p.categoria.icono }}" aria-hidden="true"></i> {% endif %}{{ p.categoria }}</div>
-    <div class="small mt-auto"><i class="bi bi-geo-alt" aria-hidden="true"></i> {% if p.bloque %}Bloque {{ p.bloque }}{% if p.aula %} · {{ p.aula }}{% endif %}{% else %}{{ p.lugar_referencia|default:"Lugar sin especificar"|truncatechars:40 }}{% endif %}</div>
+    <div class="small text-body-secondary mb-2">{% if p.foto %}<i class="bi {{ p.categoria.icono }}" aria-hidden="true"></i> {% endif %}{{ p.categoria }}</div>
+    <div class="small mt-auto d-flex gap-1"><i class="bi bi-geo-alt" aria-hidden="true"></i>
+      <span class="dos-lineas" title="{% if p.bloque %}{{ p.bloque }}{% if p.aula %} · {{ p.aula }}{% endif %}{% else %}{{ p.lugar_referencia }}{% endif %}">{% if p.bloque %}{% if p.bloque|length <= 3 %}Bloque {% endif %}{{ p.bloque }}{% if p.aula %} · {{ p.aula }}{% endif %}{% else %}{{ p.lugar_referencia|default:"Lugar sin especificar" }}{% endif %}</span></div>
     <div class="small"><i class="bi bi-calendar3" aria-hidden="true"></i> {{ p.fecha_suceso|date:"j M Y" }}</div>
     {% if p.estado != 'PUBLICADO' %}<div class="mt-2">{{ p|chip_estado }}</div>{% endif %}
   </div>

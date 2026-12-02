@@ -74,6 +74,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "portal.datos_prueba.Middleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -96,6 +97,7 @@ TEMPLATES = [
                 "coordinaciones.context_processors.pendientes",
                 "portal.context_processors.portal",
                 "auditoria.context_processors.pendientes",
+                "portal.datos_prueba.contexto",
             ],
         },
     },
@@ -124,6 +126,13 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+    # Interruptor de datos de prueba (solo desarrollo): ver portal/datos_prueba.py.
+    DATOS_PRUEBA = DEBUG
+    if DATOS_PRUEBA:
+        for _alias in ("peor", "vacio", "uno"):
+            DATABASES[_alias] = {"ENGINE": "django.db.backends.sqlite3",
+                                 "NAME": BASE_DIR / "privado" / "datos_prueba" / f"{_alias}.sqlite3"}
+        DATABASE_ROUTERS = ["portal.datos_prueba.Router"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

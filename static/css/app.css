@@ -268,8 +268,8 @@ h2, h3, h5, h6, .h5, .h6 { font-weight: 700; }
 .modulo-icono { flex: 0 0 auto; font-size: 2rem; color: var(--tenue); padding-right: .9rem; border-right: 1px solid var(--linea); line-height: 1; }
 .tarjeta-modulo:hover .modulo-icono { color: var(--marca); }
 .modulo-texto { display: flex; flex-direction: column; min-width: 0; }
-.modulo-titulo { font-weight: 600; color: var(--tinta); line-height: 1.25; }
-.modulo-desc { font-size: .8rem; color: var(--tenue); margin-top: .2rem; }
+.modulo-titulo { font-weight: 600; color: var(--tinta); line-height: 1.25; overflow-wrap: anywhere; }
+.modulo-desc { font-size: .8rem; color: var(--tenue); margin-top: .2rem; overflow-wrap: anywhere; }
 
 /* Inicio del módulo: las dos acciones principales */
 .accion-principal {
@@ -319,3 +319,8 @@ h2, h3, h5, h6, .h5, .h6 { font-weight: 700; }
 
 .pagina-error { max-width: 34rem; margin: 3rem auto; text-align: center; }
 .pagina-error .icono-categoria { margin-inline: auto; background: var(--marca-suave); }
+
+/* Textos que vienen de los usuarios: no deben desbordar su contenedor */
+.min-w-0 { min-width: 0; }
+.titulo-largo { overflow-wrap: anywhere; }
+.dos-lineas { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

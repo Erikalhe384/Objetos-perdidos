@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load ui %}
+{% extends "base.html" %}{% load ui humanize %}
 {% block titulo %}Objetos perdidos{% endblock %}
 {% block contenido %}
 {% accion 'perdido' as perdi %}{% accion 'encontrado' as encontre %}
@@ -33,9 +33,13 @@
     <input id="buscar-tablero" name="q" type="search" class="form-control form-control-lg" placeholder="Mochila, USB, casaca…">
   </div>
   <p class="small text-body-secondary mt-2 mb-0">
+    {% if total_perdidos or total_encontrados %}
     En el tablero hay
-    <a href="{% url 'publicaciones:tablero' %}?tipo=PERDIDO">{{ total_perdidos }} objeto{{ total_perdidos|pluralize }} perdido{{ total_perdidos|pluralize }}</a>
-    y <a href="{% url 'publicaciones:tablero' %}?tipo=ENCONTRADO">{{ total_encontrados }} encontrado{{ total_encontrados|pluralize }}</a> esperando a su dueño.
+    <a href="{% url 'publicaciones:tablero' %}?tipo=PERDIDO">{{ total_perdidos|intcomma }} objeto{{ total_perdidos|pluralize }} perdido{{ total_perdidos|pluralize }}</a>
+    y <a href="{% url 'publicaciones:tablero' %}?tipo=ENCONTRADO">{{ total_encontrados|intcomma }} encontrado{{ total_encontrados|pluralize }}</a> esperando a su dueño.
+    {% else %}
+    Todavía no hay avisos en el tablero. Si perdiste o encontraste algo, sé el primero en publicarlo.
+    {% endif %}
   </p>
 </form>
 
@@ -82,7 +86,7 @@
         {% for p in activas %}
         <a href="{{ p.get_absolute_url }}" class="list-group-item list-group-item-action">
           <div class="d-flex gap-2 align-items-center">
-            <span class="fw-medium flex-grow-1 text-truncate">{{ p.titulo }}</span>
+            <span class="fw-medium flex-grow-1 text-truncate" title="{{ p.titulo }}">{{ p.titulo }}</span>
             {{ p|chip_estado }}
           </div>
           <div class="small text-body-secondary">{{ p.get_tipo_display }} · {{ p.categoria }} · {{ p.creado|hace }}</div>

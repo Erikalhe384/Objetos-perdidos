@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load ui %}
+{% extends "base.html" %}{% load ui humanize %}
 {% block titulo %}Tablero{% endblock %}
 {% block contenido %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -41,7 +41,7 @@
 </form>
 
 {% if pagina.object_list %}
-  <p class="small text-body-secondary">{{ pagina.paginator.count }} resultado{{ pagina.paginator.count|pluralize }}</p>
+  <p class="small text-body-secondary">{{ pagina.paginator.count|intcomma }} resultado{{ pagina.paginator.count|pluralize }}</p>
   <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
     {% for p in pagina %}<div class="col">{% include "publicaciones/_tarjeta.html" %}</div>{% endfor %}
   </div>
@@ -57,8 +57,17 @@
   {% endif %}
 {% else %}
   <div class="text-center py-5 text-body-secondary">
-    <i class="bi bi-inbox display-4"></i>
-    <p class="mt-2">{% if filtro.activos %}No hay publicaciones con esos filtros.{% else %}Aún no hay publicaciones.{% endif %}</p>
+    <i class="bi bi-inbox display-4" aria-hidden="true"></i>
+    {% if filtro.activos %}
+      <p class="mt-2">No hay publicaciones con esos filtros.</p>
+      <a class="btn btn-outline-secondary" href="{% url 'publicaciones:tablero' %}">Quitar filtros</a>
+    {% else %}
+      <p class="mt-2">Aún no hay publicaciones. Si perdiste o encontraste algo, publícalo y aparecerá aquí.</p>
+      <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <a class="btn btn-perdido" href="{{ perdi.href }}"><i class="bi {{ perdi.icono }}" aria-hidden="true"></i> {{ perdi.titulo }}</a>
+        <a class="btn btn-encontrado" href="{{ encontre.href }}"><i class="bi {{ encontre.icono }}" aria-hidden="true"></i> {{ encontre.titulo }}</a>
+      </div>
+    {% endif %}
   </div>
 {% endif %}
 {% endblock %}
