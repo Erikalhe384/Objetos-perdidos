@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load ui %}
 {% block titulo %}Evidencias de entrega{% endblock %}
 {% block contenido %}
 {% include "auditoria/_nav.html" %}
@@ -13,10 +13,10 @@
       <div class="fw-medium">{{ e.coordinacion.publicacion.titulo }} <span class="text-body-secondary small">#{{ e.coordinacion.publicacion.pk }}</span></div>
       <div class="small text-body-secondary">Subida por {{ e.subida_por.get_full_name }} el {{ e.fecha|date:"d/m H:i" }}</div>
     </div>
-    {% if e.respuesta == 'OBJETA' %}<span class="badge text-bg-danger"><i class="bi bi-flag"></i> Objetada</span>
-    {% elif e.respuesta == 'CONFIRMA' %}<span class="badge text-bg-success"><i class="bi bi-check-lg"></i> Confirmada</span>{% endif %}
-    {% if e.lista_para_decidir %}<span class="badge text-bg-primary">Lista para decidir</span>
-    {% else %}<span class="badge text-bg-light border">Plazo hasta {{ e.plazo_objecion|date:"d/m H:i" }}</span>{% endif %}
+    {% if e.respuesta == 'OBJETA' %}<span class="chip chip-alerta"><i class="bi bi-flag" aria-hidden="true"></i>Objetada</span>
+    {% elif e.respuesta == 'CONFIRMA' %}<span class="chip chip-logrado"><i class="bi bi-check-lg" aria-hidden="true"></i>Confirmada</span>{% endif %}
+    {% if e.lista_para_decidir %}<span class="chip chip-abierto"><i class="bi bi-hand-index" aria-hidden="true"></i>Lista para decidir</span>
+    {% else %}<span class="chip chip-inactivo"><i class="bi bi-clock" aria-hidden="true"></i>Plazo hasta {{ e.plazo_objecion|date:"d/m H:i" }}</span>{% endif %}
   </a>
   {% endfor %}
 </div>
@@ -33,7 +33,7 @@
   {% for e in decididas %}
   <a href="{% url 'auditoria:evidencia' e.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between gap-2">
     <span>{{ e.coordinacion.publicacion.titulo }} <span class="small text-body-secondary">· {{ e.decidida_en|date:"d/m/Y" }}</span></span>
-    <span class="badge text-bg-{% if e.estado == 'APROBADA' %}primary{% else %}secondary{% endif %}">{{ e.get_estado_display }}</span>
+    {{ e|chip_evidencia }}
   </a>
   {% endfor %}
 </div>

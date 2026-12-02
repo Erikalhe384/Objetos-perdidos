@@ -22,7 +22,7 @@
       <tr>
         <td class="text-nowrap">{{ r.fecha|date:"d/m/Y H:i" }}</td>
         <td><a href="{{ r.publicacion.get_absolute_url }}">#{{ r.publicacion_id }} {{ r.publicacion.titulo|truncatechars:40 }}</a></td>
-        <td class="text-nowrap">{% if r.anterior and r.anterior != r.nuevo %}<span class="text-body-secondary">{{ r.anterior|etiqueta_estado }} →</span> {% endif %}<span class="badge text-bg-{{ r.nuevo|color_estado }}">{{ r.nuevo|etiqueta_estado }}</span></td>
+        <td class="text-nowrap">{% if r.anterior and r.anterior != r.nuevo %}<span class="text-body-secondary">{{ r.anterior|etiqueta_estado }} →</span> {% endif %}{{ r.nuevo|chip_estado_texto }}</td>
         <td>{{ r.nota }}</td>
         <td>{{ r.actor.get_full_name|default:"Sistema" }}</td>
       </tr>

@@ -1,14 +1,14 @@
 // Gráficos del panel de estadísticas (Chart.js 4).
-// Colores: los tres primeros de la paleta categórica validada (azul, naranja, aqua) y un gris neutro.
-// Cada entidad conserva su color en todos los gráficos: perdidos = azul, encontrados = naranja.
+// Colores: los mismos del resto del sistema (app.css): perdido = coral, encontrado = verde azulado,
+// devuelto = marca y total = gris neutro. Cada entidad conserva su color en todos los gráficos.
 (() => {
   const nodo = document.getElementById("datos-graficos");
   if (!nodo || !window.Chart) return;
   const d = JSON.parse(nodo.textContent);
 
-  const COLOR = { perdidos: "#2a78d6", encontrados: "#eb6834", devueltos: "#1baf7a", total: "#8a94a3" };
-  const TINTA = "#4b5563";
-  const REJILLA = "#eef0f3";
+  const COLOR = { perdidos: "#c2410c", encontrados: "#0f766e", devueltos: "#1c3557", total: "#9aa0aa" };
+  const TINTA = "#5b6270";
+  const REJILLA = "#ece8df";
 
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.font.size = 12;
@@ -19,13 +19,13 @@
   Chart.defaults.plugins.legend.labels.boxHeight = 10;
   Chart.defaults.plugins.legend.labels.useBorderRadius = true;
   Chart.defaults.plugins.legend.labels.borderRadius = 2;
-  Chart.defaults.plugins.tooltip.backgroundColor = "#111827";
+  Chart.defaults.plugins.tooltip.backgroundColor = "#18212f";
   Chart.defaults.plugins.tooltip.padding = 8;
   Chart.defaults.plugins.tooltip.boxPadding = 4;
   Chart.defaults.maintainAspectRatio = false;
 
   const ejeValores = { beginAtZero: true, ticks: { precision: 0 }, grid: { color: REJILLA }, border: { display: false } };
-  const ejeCategorias = { grid: { display: false }, border: { color: "#d1d5db" } };
+  const ejeCategorias = { grid: { display: false }, border: { color: "#cfc9bb" } };
 
   // Barras finas con extremos redondeados y una separación del color de la superficie.
   const barra = (etiqueta, datos, color, extra = {}) => ({

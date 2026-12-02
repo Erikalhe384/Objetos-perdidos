@@ -1,4 +1,5 @@
 from django import forms, template
+from django.utils.html import format_html
 
 from publicaciones.models import Publicacion
 
@@ -28,38 +29,73 @@ def es_checkbox(campo):
     return isinstance(campo.field.widget, forms.CheckboxInput)
 
 
-COLORES_ESTADO = {
-    Publicacion.Estado.PUBLICADO: "success",
-    Publicacion.Estado.EN_COORDINACION: "warning",
-    Publicacion.Estado.BLOQUEADO: "danger",
-    Publicacion.Estado.EN_REVISION: "info",
-    Publicacion.Estado.ENTREGADO: "primary",
-    Publicacion.Estado.ENTREGADO_VERIFICADO: "primary",
-    Publicacion.Estado.SIN_RECLAMAR: "secondary",
-    Publicacion.Estado.CERRADO_POR_AUTOR: "secondary",
+# Cada estado se muestra como un chip con tono e ícono; el texto siempre acompaña al color.
+# Tonos: abierto, espera, revision, alerta, logrado, inactivo (ver static/css/app.css).
+CHIPS_PUBLICACION = {
+    Publicacion.Estado.PUBLICADO: ("abierto", "bi-broadcast"),
+    Publicacion.Estado.EN_COORDINACION: ("espera", "bi-people"),
+    Publicacion.Estado.BLOQUEADO: ("alerta", "bi-lock"),
+    Publicacion.Estado.EN_REVISION: ("revision", "bi-hourglass-split"),
+    Publicacion.Estado.ENTREGADO: ("logrado", "bi-patch-check"),
+    Publicacion.Estado.ENTREGADO_VERIFICADO: ("logrado", "bi-patch-check-fill"),
+    Publicacion.Estado.SIN_RECLAMAR: ("inactivo", "bi-clock"),
+    Publicacion.Estado.CERRADO_POR_AUTOR: ("inactivo", "bi-archive"),
 }
+
+CHIPS_COORDINACION = {
+    "SOLICITADA": ("espera", "bi-envelope"),
+    "ACTIVA": ("abierto", "bi-arrow-left-right"),
+    "CERRADA": ("logrado", "bi-patch-check-fill"),
+    "RECHAZADA": ("inactivo", "bi-x-circle"),
+    "CANCELADA": ("inactivo", "bi-dash-circle"),
+    "VENCIDA": ("inactivo", "bi-clock"),
+    "BLOQUEADA": ("alerta", "bi-lock"),
+    "REVISION": ("revision", "bi-hourglass-split"),
+}
+
+CHIPS_EVIDENCIA = {
+    "PENDIENTE": ("revision", "bi-hourglass-split"),
+    "APROBADA": ("logrado", "bi-check-circle"),
+    "RECHAZADA": ("inactivo", "bi-x-circle"),
+}
+
+ICONOS_TIPO = {Publicacion.Tipo.PERDIDO: "bi-search", Publicacion.Tipo.ENCONTRADO: "bi-hand-index-thumb"}
+
+
+def _chip(tabla, estado, etiqueta):
+    tono, icono = tabla.get(estado, ("inactivo", "bi-circle"))
+    return format_html('<span class="chip chip-{}"><i class="bi {}" aria-hidden="true"></i>{}</span>',
+                       tono, icono, etiqueta)
 
 
 @register.filter
-def color_estado(estado):
-    return COLORES_ESTADO.get(estado, "secondary")
-
-
-COLORES_COORDINACION = {
-    "SOLICITADA": "warning",
-    "ACTIVA": "info",
-    "CERRADA": "primary",
-    "RECHAZADA": "secondary",
-    "CANCELADA": "secondary",
-    "VENCIDA": "secondary",
-    "BLOQUEADA": "danger",
-    "REVISION": "info",
-}
+def chip_estado(publicacion):
+    """Chip del estado de una publicación."""
+    return _chip(CHIPS_PUBLICACION, publicacion.estado, publicacion.get_estado_display())
 
 
 @register.filter
-def color_coordinacion(estado):
-    return COLORES_COORDINACION.get(estado, "secondary")
+def chip_estado_texto(estado):
+    """Chip de un estado de publicación guardado como texto (bitácora)."""
+    return _chip(CHIPS_PUBLICACION, estado, etiqueta_estado(estado))
+
+
+@register.filter
+def chip_coordinacion(coordinacion):
+    return _chip(CHIPS_COORDINACION, coordinacion.estado, coordinacion.get_estado_display())
+
+
+@register.filter
+def chip_evidencia(evidencia):
+    return _chip(CHIPS_EVIDENCIA, evidencia.estado, evidencia.get_estado_display())
+
+
+@register.filter
+def tipo(publicacion):
+    """Etiqueta sólida del tipo de aviso: coral = perdido, verde azulado = encontrado."""
+    return format_html('<span class="tipo tipo-{}"><i class="bi {}" aria-hidden="true"></i>{}</span>',
+                       publicacion.tipo.lower(), ICONOS_TIPO.get(publicacion.tipo, "bi-tag"),
+                       publicacion.get_tipo_display())
 
 
 @register.filter

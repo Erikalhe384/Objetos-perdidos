@@ -5,7 +5,7 @@
   <nav class="small mb-3"><a href="{{ p.get_absolute_url }}"><i class="bi bi-arrow-left"></i> Volver a la publicación</a></nav>
   <div class="card border-0 shadow-sm"><div class="card-body p-4">
     <h1 class="h4 mb-1">
-      {% if p.tipo == 'PERDIDO' %}<i class="bi bi-hand-thumbs-up text-success"></i>{% else %}<i class="bi bi-person-check text-primary"></i>{% endif %}
+      {% if p.tipo == 'PERDIDO' %}<i class="bi bi-hand-index-thumb text-encontrado"></i>{% else %}<i class="bi bi-person-check text-marca"></i>{% endif %}
       {{ accion }}
     </h1>
     <p class="text-body-secondary mb-4">«{{ p.titulo }}» · {{ p.categoria }}</p>

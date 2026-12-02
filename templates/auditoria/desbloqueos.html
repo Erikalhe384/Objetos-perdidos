@@ -15,7 +15,7 @@
         <a class="fw-medium" href="{{ c.get_absolute_url }}">{{ c.publicacion.titulo }}</a> <span class="small text-body-secondary">#{{ c.publicacion.pk }}</span>
         <div class="small text-body-secondary">Dueño: {{ c.dueno.get_full_name }} · Hallador: {{ c.hallador.get_full_name }}</div>
         <div class="small text-body-secondary">Intentos:
-          {% for i in c.intentos.all %}<span class="badge text-bg-{% if i.correcto %}success{% else %}light border{% endif %}" title="{{ i.usuario.get_full_name }}">{{ i.fecha|date:"d/m H:i" }}</span> {% endfor %}
+          {% for i in c.intentos.all %}<span class="chip {% if i.correcto %}chip-logrado{% else %}chip-alerta{% endif %}" title="{{ i.usuario.get_full_name }}"><i class="bi {% if i.correcto %}bi-check-lg{% else %}bi-x-lg{% endif %}" aria-hidden="true"></i>{{ i.fecha|date:"d/m H:i" }}</span> {% endfor %}
         </div>
       </div>
       <div class="d-flex gap-2">

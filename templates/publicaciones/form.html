@@ -4,7 +4,7 @@
 <div class="row justify-content-center"><div class="col-lg-8">
   <div class="card border-0 shadow-sm"><div class="card-body p-4">
     <h1 class="h4 mb-1">
-      {% if editando %}Editar publicación{% elif tipo == 'PERDIDO' %}<i class="bi bi-question-circle text-danger"></i> Perdí algo{% else %}<i class="bi bi-hand-thumbs-up text-success"></i> Encontré algo{% endif %}
+      {% if editando %}Editar publicación{% elif tipo == 'PERDIDO' %}<i class="bi bi-search text-perdido"></i> Perdí algo{% else %}<i class="bi bi-hand-index-thumb text-encontrado"></i> Encontré algo{% endif %}
     </h1>
     <p class="text-body-secondary small mb-4">
       {% if tipo == 'PERDIDO' %}Tus datos de contacto no se publican: solo se comparten si aceptas a quien diga que lo encontró.

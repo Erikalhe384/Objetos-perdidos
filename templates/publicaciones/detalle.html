@@ -12,8 +12,8 @@
   </div>
   <div class="col-md-6">
     <div class="d-flex gap-2 mb-2">
-      <span class="badge {% if p.tipo == 'PERDIDO' %}text-bg-danger{% else %}text-bg-success{% endif %}">{{ p.get_tipo_display }}</span>
-      <span class="badge text-bg-{{ p.estado|color_estado }}">{{ p.get_estado_display }}</span>
+      {{ p|tipo }}
+      {{ p|chip_estado }}
     </div>
     <h1 class="h3">{{ p.titulo }}</h1>
     <p class="text-body-secondary"><i class="bi {{ p.categoria.icono }}"></i> {{ p.categoria }}</p>
@@ -59,7 +59,7 @@
       </div>
     {% elif not coordinacion %}
       {% if p.estado == 'PUBLICADO' %}
-        <a class="btn btn-lg {% if p.tipo == 'PERDIDO' %}btn-success{% else %}btn-marca{% endif %}" href="{% url 'coordinaciones:solicitar' p.pk %}">
+        <a class="btn btn-lg {% if p.tipo == 'PERDIDO' %}btn-encontrado{% else %}btn-marca{% endif %}" href="{% url 'coordinaciones:solicitar' p.pk %}">
           {% if p.tipo == 'PERDIDO' %}<i class="bi bi-hand-thumbs-up"></i> Lo encontré{% else %}<i class="bi bi-person-check"></i> Es mío{% endif %}
         </a>
         <p class="small text-body-secondary mt-2 mb-0"><i class="bi bi-shield-lock"></i> Quien publicó revisará tu mensaje; los contactos se comparten solo si acepta.</p>

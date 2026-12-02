@@ -2,10 +2,10 @@
 {% block titulo %}Objetos perdidos{% endblock %}
 {% block contenido %}
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="cifra"><span class="text-danger">{{ total_perdidos }}</span>perdidos en el campus</div></div>
-  <div class="col-6 col-md-3"><div class="cifra"><span class="text-success">{{ total_encontrados }}</span>encontrados esperando dueño</div></div>
+  <div class="col-6 col-md-3"><div class="cifra"><span class="text-perdido">{{ total_perdidos }}</span>perdidos en el campus</div></div>
+  <div class="col-6 col-md-3"><div class="cifra"><span class="text-encontrado">{{ total_encontrados }}</span>encontrados esperando dueño</div></div>
   <div class="col-6 col-md-3"><div class="cifra"><span class="text-marca">{{ mis_activas }}</span>publicaciones tuyas activas</div></div>
-  <div class="col-6 col-md-3"><div class="cifra"><span class="text-warning-emphasis">{{ coordinaciones_pendientes|default:0 }}</span>coordinaciones por atender</div></div>
+  <div class="col-6 col-md-3"><div class="cifra"><span class="text-acento">{{ coordinaciones_pendientes|default:0 }}</span>coordinaciones por atender</div></div>
 </div>
 
 <h2 class="titulo-seccion"><i class="bi bi-stack"></i> Opciones del módulo</h2>

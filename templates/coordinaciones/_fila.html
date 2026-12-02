@@ -6,6 +6,6 @@
       · {% if c.solicitante_id == user.pk %}solicitaste{% else %}{{ c.solicitante.get_full_name }} solicitó{% endif %} el {{ c.solicitada|date:"d/m H:i" }}
     </div>
   </div>
-  {% if c.estado == 'SOLICITADA' and c.solicitante_id != user.pk %}<span class="badge text-bg-danger">Responder</span>{% endif %}
-  <span class="badge text-bg-{{ c.estado|color_coordinacion }}">{{ c.get_estado_display }}</span>
+  {% if c.estado == 'SOLICITADA' and c.solicitante_id != user.pk %}<span class="chip chip-alerta"><i class="bi bi-reply" aria-hidden="true"></i>Responder</span>{% endif %}
+  {{ c|chip_coordinacion }}
 </a>

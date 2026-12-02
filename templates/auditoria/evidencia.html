@@ -6,7 +6,7 @@
 
 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
   <h1 class="h4 mb-0">{{ p.titulo }}</h1>
-  <span class="badge text-bg-{% if e.estado == 'APROBADA' %}primary{% elif e.estado == 'RECHAZADA' %}secondary{% else %}info{% endif %}">{{ e.get_estado_display }}</span>
+  {{ e|chip_evidencia }}
 </div>
 <p class="small text-body-secondary mb-4">Publicación #{{ p.pk }} · {{ p.get_tipo_display }} · {{ p.categoria }} · <a href="{{ p.get_absolute_url }}">ver publicación</a> · <a href="{{ c.get_absolute_url }}">ver coordinación</a></p>
 
