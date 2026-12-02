@@ -35,7 +35,7 @@ class PortalTests(TestCase):
         self.assertEqual(self.client.get(reverse("publicaciones:modulo")).status_code, 302)
         self.client.force_login(self.usuario)
         r = self.client.get(reverse("publicaciones:modulo"))
-        for texto in ("Tablero de objetos", "Reportar pérdida", "Reportar hallazgo",
+        for texto in ("Tablero de objetos", "Perdí algo", "Encontré algo",
                       "Mis publicaciones", "Coordinaciones de entrega", "Puntos de custodia"):
             self.assertContains(r, texto)
         self.assertNotContains(r, "Evidencias de entrega")

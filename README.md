@@ -5,7 +5,7 @@ Sistema descrito en [docs/arquitectura.md](docs/arquitectura.md) (v2).
 **Portal estilo SGA**
 
 * Al ingresar se ve «Mis Módulos» con tarjetas: *Objetos perdidos*, *Mi perfil* y, para administradores, *Administración*.
-* Dentro de *Objetos perdidos* (`/objetos/`) están sus opciones: Tablero, Reportar pérdida, Reportar hallazgo, Mis publicaciones, Coordinaciones de entrega y Puntos de custodia, más un bloque de Gestión para administradores.
+* Dentro de *Objetos perdidos* (`/objetos/`) están sus opciones: Tablero, Perdí algo, Encontré algo, Mis publicaciones, Coordinaciones de entrega y Puntos de custodia, más un bloque de Gestión para administradores.
 * Cada pantalla del módulo muestra migas de pan y pestañas con esas opciones.
 * Para sumar módulos u opciones se edita `portal/modulos.py`. El nombre del portal se define con `NOMBRE_SISTEMA` en `.env`.
 

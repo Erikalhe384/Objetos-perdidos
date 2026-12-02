@@ -7,8 +7,8 @@
   <div class="text-center py-5 text-body-secondary">
     <i class="bi bi-inbox display-4"></i>
     <p class="mt-2">Todavía no publicaste nada.</p>
-    <a class="btn btn-perdido" href="{% url 'publicaciones:crear' 'perdido' %}"><i class="bi bi-search"></i> Perdí algo</a>
-    <a class="btn btn-encontrado" href="{% url 'publicaciones:crear' 'encontrado' %}"><i class="bi bi-hand-index-thumb"></i> Encontré algo</a>
+    {% accion 'perdido' as perdi %}<a class="btn btn-perdido" href="{{ perdi.href }}"><i class="bi {{ perdi.icono }}"></i> {{ perdi.titulo }}</a>
+    {% accion 'encontrado' as encontre %}<a class="btn btn-encontrado" href="{{ encontre.href }}"><i class="bi {{ encontre.icono }}"></i> {{ encontre.titulo }}</a>
   </div>
 {% endif %}
 

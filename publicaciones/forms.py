@@ -32,6 +32,11 @@ class PublicacionForm(forms.ModelForm):
         self.tipo = tipo
         self.fields["facultad"].queryset = Facultad.objects.filter(activa=True)
         self.fields["fecha_suceso"].widget.attrs["max"] = timezone.localdate().isoformat()
+        self.fields["categoria"].label = "Categoría"
+        self.fields["categoria"].empty_label = "Elige una categoría"
+        for campo in self.fields.values():
+            if isinstance(campo, forms.ModelChoiceField) and not campo.required:
+                campo.empty_label = "Sin especificar"
         self.fields["categoria"].widget.attrs["data-documentos"] = ",".join(
             str(pk) for pk in Categoria.objects.filter(es_documento=True).values_list("pk", flat=True)
         )

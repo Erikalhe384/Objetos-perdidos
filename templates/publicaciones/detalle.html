@@ -20,12 +20,12 @@
     <p style="white-space: pre-line">{{ p.descripcion }}</p>
 
     <dl class="row small mb-4">
-      <dt class="col-5">{% if p.tipo == 'PERDIDO' %}Se perdió el{% else %}Se encontró el{% endif %}</dt><dd class="col-7">{{ p.fecha_suceso|date:"l d \d\e F Y" }}</dd>
+      <dt class="col-5">{% if p.tipo == 'PERDIDO' %}Se perdió el{% else %}Se encontró el{% endif %}</dt><dd class="col-7">{{ p.fecha_suceso|date:"l j \d\e F \d\e Y" }}</dd>
       {% if p.facultad %}<dt class="col-5">Facultad</dt><dd class="col-7">{{ p.facultad }}</dd>{% endif %}
       {% if p.bloque %}<dt class="col-5">Bloque / aula</dt><dd class="col-7">{{ p.bloque }}{% if p.aula %} · {{ p.aula }}{% endif %}</dd>{% endif %}
       {% if p.lugar_referencia %}<dt class="col-5">Referencia</dt><dd class="col-7">{{ p.lugar_referencia }}</dd>{% endif %}
       {% if p.punto_custodia %}<dt class="col-5">En custodia</dt><dd class="col-7"><i class="bi bi-shield-check text-success"></i> {{ p.punto_custodia }}{% if p.punto_custodia.horario %}<br><span class="text-body-secondary">{{ p.punto_custodia.horario }}</span>{% endif %}</dd>{% endif %}
-      <dt class="col-5">Publicado</dt><dd class="col-7">{{ p.creado|timesince }} atrás</dd>
+      <dt class="col-5">Publicado</dt><dd class="col-7">{{ p.creado|hace }}</dd>
     </dl>
 
     {% if coordinacion %}
@@ -60,7 +60,7 @@
     {% elif not coordinacion %}
       {% if p.estado == 'PUBLICADO' %}
         <a class="btn btn-lg {% if p.tipo == 'PERDIDO' %}btn-encontrado{% else %}btn-marca{% endif %}" href="{% url 'coordinaciones:solicitar' p.pk %}">
-          {% if p.tipo == 'PERDIDO' %}<i class="bi bi-hand-thumbs-up"></i> Lo encontré{% else %}<i class="bi bi-person-check"></i> Es mío{% endif %}
+          {% if p.tipo == 'PERDIDO' %}<i class="bi bi-hand-index-thumb"></i> Lo encontré{% else %}<i class="bi bi-person-check"></i> Es mío{% endif %}
         </a>
         <p class="small text-body-secondary mt-2 mb-0"><i class="bi bi-shield-lock"></i> Quien publicó revisará tu mensaje; los contactos se comparten solo si acepta.</p>
       {% elif p.estado == 'EN_COORDINACION' %}

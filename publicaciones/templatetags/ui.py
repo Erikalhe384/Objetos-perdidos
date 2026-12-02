@@ -1,5 +1,7 @@
 from django import forms, template
+from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.timesince import timesince
 
 from publicaciones.models import Publicacion
 
@@ -125,3 +127,19 @@ def insignia(context, clave):
 def etiqueta_estado(estado):
     """Nombre legible de un estado de publicación guardado como texto (bitácora)."""
     return dict(Publicacion.Estado.choices).get(estado, estado)
+
+
+@register.simple_tag
+def accion(clave):
+    """Nombre, ícono y enlace de una opción del módulo, para usar el mismo en toda la interfaz."""
+    from portal.modulos import OPCIONES_OBJETOS
+
+    opcion = next(o for o in OPCIONES_OBJETOS if o["clave"] == clave)
+    return dict(opcion, href=reverse(opcion["url"], args=opcion.get("args", [])))
+
+
+@register.filter
+def hace(fecha):
+    """«hace 3 días»: solo la unidad mayor, como se dice en español."""
+    texto = timesince(fecha, depth=1)
+    return "hace un momento" if texto.startswith("0 ") or texto.startswith("0 ") else f"hace {texto}"

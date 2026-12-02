@@ -24,7 +24,7 @@ La entrega se confirma con un PIN de un solo uso que solo ve el dueño y que dig
 
 ## Operating Context
 
-- Se usa dentro del portal: «Mis Módulos» → «Objetos perdidos», con pestañas para Tablero, Reportar pérdida, Reportar hallazgo, Mis publicaciones, Coordinaciones, Puntos de custodia y Auditoría (solo administradores).
+- Se usa dentro del portal: «Mis Módulos» → «Objetos perdidos», con pestañas para Tablero, Perdí algo, Encontré algo, Mis publicaciones, Coordinaciones, Puntos de custodia y Auditoría (solo administradores).
 - El encuentro físico ocurre en el campus; la coordinación se hace por WhatsApp, llamada o correo una vez aceptada la solicitud.
 - Los avisos llegan por correo (solicitud, aceptación con PIN, recordatorios, vencimientos, evidencias).
 - Una tarea programada cada 15 minutos vence solicitudes y coordinaciones y aplica la retención de datos.

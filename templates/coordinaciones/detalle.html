@@ -8,8 +8,8 @@
   {{ c|chip_coordinacion }}
 </div>
 <p class="text-body-secondary small mb-4">
-  <a href="{{ p.get_absolute_url }}">Ver publicación</a> ·
-  {% if es_dueno %}Eres el dueño{% if c.en_curso %}: tú tienes el PIN{% endif %}.{% elif es_custodio %}Custodia: entregas el objeto en nombre de quien lo encontró.{% elif actua_hallador %}Tú encontraste el objeto{% if c.en_curso %}: tú ingresas el PIN{% endif %}.{% endif %}
+  {% if es_dueno %}Eres el dueño{% if c.en_curso %}: tú tienes el PIN{% endif %}.{% elif es_custodio %}Custodia: entregas el objeto en nombre de quien lo encontró.{% elif actua_hallador %}Tú encontraste el objeto{% if c.en_curso %}: tú ingresas el PIN{% endif %}.{% elif user.es_admin %}Vista de administración: no participas en esta entrega.{% endif %}
+  <a class="ms-1 text-nowrap" href="{{ p.get_absolute_url }}">Ver publicación <i class="bi bi-arrow-right"></i></a>
 </p>
 
 <div class="row g-4">
@@ -80,7 +80,12 @@
     {% elif c.estado == 'BLOQUEADA' %}
       <div class="alert alert-danger"><i class="bi bi-lock"></i> Se agotaron los intentos de PIN. La administración revisará el caso{% if c.motivo %} ({{ c.motivo }}){% endif %}.</div>
     {% elif c.estado == 'REVISION' %}
+      {% if es_dueno or es_custodio or actua_hallador %}
       <div class="alert alert-info"><i class="bi bi-hourglass-split"></i> La entrega está en revisión con una evidencia. La administración la revisará y te avisaremos por correo.</div>
+      {% elif user.es_admin and evidencia %}
+      <div class="alert alert-info d-flex flex-wrap align-items-center gap-2"><span><i class="bi bi-hourglass-split"></i> Esta entrega espera tu decisión sobre la evidencia.</span>
+        <a class="btn btn-sm btn-marca ms-auto" href="{% url 'auditoria:evidencia' evidencia.pk %}">Revisar y decidir</a></div>
+      {% endif %}
     {% elif not c.en_curso %}
       <div class="alert alert-secondary">
         Esta coordinación terminó: {{ c.get_estado_display|lower }}{% if c.cerrada %} el {{ c.cerrada|date:"d/m/Y H:i" }}{% endif %}{% if c.finalizada_por %} por {{ c.finalizada_por.get_full_name }}{% endif %}.

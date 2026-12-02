@@ -1,10 +1,10 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load ui %}
 {% block titulo %}{% if editando %}Editar publicación{% elif tipo == 'PERDIDO' %}Perdí algo{% else %}Encontré algo{% endif %}{% endblock %}
 {% block contenido %}
 <div class="row justify-content-center"><div class="col-lg-8">
   <div class="card border-0 shadow-sm"><div class="card-body p-4">
     <h1 class="h4 mb-1">
-      {% if editando %}Editar publicación{% elif tipo == 'PERDIDO' %}<i class="bi bi-search text-perdido"></i> Perdí algo{% else %}<i class="bi bi-hand-index-thumb text-encontrado"></i> Encontré algo{% endif %}
+      {% if editando %}Editar publicación{% elif tipo == 'PERDIDO' %}{% accion 'perdido' as a %}<i class="bi {{ a.icono }} text-perdido"></i> {{ a.titulo }}{% else %}{% accion 'encontrado' as a %}<i class="bi {{ a.icono }} text-encontrado"></i> {{ a.titulo }}{% endif %}
     </h1>
     <p class="text-body-secondary small mb-4">
       {% if tipo == 'PERDIDO' %}Tus datos de contacto no se publican: solo se comparten si aceptas a quien diga que lo encontró.

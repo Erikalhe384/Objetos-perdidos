@@ -176,6 +176,13 @@ h2, h3, h5, h6, .h5, .h6 { font-weight: 700; }
 .chip-logrado { background: var(--logrado-fondo); color: var(--logrado-texto); }
 .chip-inactivo { background: var(--inactivo-fondo); color: var(--inactivo-texto); }
 
+/* Avisos con los mismos tonos que los chips de estado */
+.alert-info { --bs-alert-bg: var(--marca-suave); --bs-alert-color: var(--marca); --bs-alert-border-color: #c9d5e5; }
+.alert-warning { --bs-alert-bg: var(--espera-fondo); --bs-alert-color: var(--espera-texto); --bs-alert-border-color: #ecd08f; }
+.alert-success { --bs-alert-bg: var(--logrado-fondo); --bs-alert-color: var(--logrado-texto); --bs-alert-border-color: #b9dcc5; }
+.alert-danger { --bs-alert-bg: var(--alerta-fondo); --bs-alert-color: var(--alerta-texto); --bs-alert-border-color: #f1bcbc; }
+.alert-secondary { --bs-alert-bg: var(--inactivo-fondo); --bs-alert-color: var(--inactivo-texto); --bs-alert-border-color: var(--linea); }
+
 /* ---- Barra superior y módulo ---- */
 .barra-sga { box-shadow: 0 1px 0 rgba(0,0,0,.12); }
 .barra-sga .navbar-brand { font-size: 1rem; }
