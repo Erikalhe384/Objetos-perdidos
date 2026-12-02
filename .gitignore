@@ -6,3 +6,8 @@ db.sqlite3
 media/
 privado/
 staticfiles/
+
+# Herramientas locales del editor y del asistente
+.claude/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
