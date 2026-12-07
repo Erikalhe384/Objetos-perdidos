@@ -65,6 +65,10 @@ Abre http://127.0.0.1:8000. Sin SMTP configurado, los correos de verificación s
 
 Para producción crea el administrador con `manage.py createsuperuser`.
 
+## Publicar en línea
+
+La guía [docs/despliegue-pythonanywhere.md](docs/despliegue-pythonanywhere.md) explica paso a paso cómo publicarlo gratis en PythonAnywhere, con SQLite y las fotos en disco. Para un sitio de muestra, `cargar_demo --en-produccion` carga las cuentas y los avisos de demostración con `DEBUG=False`.
+
 ## Tareas programadas
 
 `manage.py procesar_vencimientos` vence solicitudes (48 h) y coordinaciones (72 h), envía los recordatorios (24 h), pasa a `SIN_RECLAMAR` las publicaciones con más de 30 días y borra los archivos de evidencias decididas hace más de 180 días. Prográmalo cada 15 minutos (Programador de tareas de Windows o cron) y define `SITIO_URL` en `.env` para que los enlaces de los correos apunten al sitio real.

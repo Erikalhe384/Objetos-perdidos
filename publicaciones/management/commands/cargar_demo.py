@@ -29,9 +29,15 @@ PUNTOS = [
 class Command(BaseCommand):
     help = "Carga facultades, puntos de custodia, postulantes, usuarios y publicaciones de demostración."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--en-produccion", action="store_true",
+            help="Permite cargar la demostración con DEBUG=False (sitio de muestra para el portafolio).",
+        )
+
     def handle(self, *args, **opciones):
-        if not settings.DEBUG:
-            raise CommandError("Solo disponible con DEBUG=True.")
+        if not settings.DEBUG and not opciones["en_produccion"]:
+            raise CommandError("Solo disponible con DEBUG=True. En un sitio de muestra usa --en-produccion.")
         # La contraseña de las cuentas de demostración vive en tu .env, no en el repositorio.
         clave_demo = os.environ.get("CLAVE_DEMO")
         if not clave_demo:
