@@ -72,12 +72,21 @@ document.addEventListener("submit", async (ev) => {
     boton.disabled = true;
     try {
       const res = await enviarJson(form, new FormData(form));
-      await Swal.fire({ icon: res.ok ? "success" : "error", text: res.mensaje, confirmButtonColor: COLOR_MARCA });
       if (res.ok || res.restantes === 0) {
+        // Entrega confirmada o intentos agotados: momentos raros que merecen el diálogo.
+        await Swal.fire({ icon: res.ok ? "success" : "error", text: res.mensaje, confirmButtonColor: COLOR_MARCA });
         window.location.reload();
       } else {
+        // PIN incorrecto: aviso en línea para reintentar sin cerrar un diálogo.
         form.reset();
-        form.querySelector("input[name=pin]")?.focus();
+        const campo = form.querySelector("input[name=pin]");
+        const aviso = form.parentElement.querySelector(".pin-aviso");
+        if (aviso) aviso.textContent = res.mensaje;
+        if (campo) {
+          campo.classList.add("is-invalid");
+          campo.focus();
+          sacudir(campo);
+        }
         if (res.restantes !== undefined) {
           const n = form.parentElement.querySelector("strong");
           if (n) n.textContent = res.restantes;
@@ -91,9 +100,24 @@ document.addEventListener("submit", async (ev) => {
   }
 });
 
-// Campo de PIN: solo dígitos.
+// Sacudida corta que dice "no" sin palabras. Con movimiento reducido basta el borde rojo y el aviso.
+function sacudir(el) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.animate(
+    [{ translate: "0" }, { translate: "-6px" }, { translate: "5px" }, { translate: "-3px" }, { translate: "2px" }, { translate: "0" }],
+    { duration: 320, easing: "linear" }
+  );
+}
+
+// Campo de PIN: solo dígitos; al volver a escribir se limpia el aviso de error.
 document.addEventListener("input", (ev) => {
-  if (ev.target.matches(".input-pin")) ev.target.value = ev.target.value.replace(/\D/g, "").slice(0, 4);
+  if (!ev.target.matches(".input-pin")) return;
+  ev.target.value = ev.target.value.replace(/\D/g, "").slice(0, 4);
+  if (ev.target.classList.contains("is-invalid")) {
+    ev.target.classList.remove("is-invalid");
+    const aviso = ev.target.form?.parentElement.querySelector(".pin-aviso");
+    if (aviso) aviso.textContent = "";
+  }
 });
 
 // Barra del módulo en pantallas angostas: centrar la pestaña activa y marcar con un
